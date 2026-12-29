@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { DEMO_CART_KEY, DEMO_SESSION_KEY } from "../../utils/demoSession";
 
 const desktopLink =
   "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200";
@@ -12,7 +13,7 @@ const desktopInactive =
 
 const bottomBarRoutes = [
   "/dashboard/ledger",
-  "/dashboard/purchase&sale",
+  "/dashboard/purchase-sale",
   "/dashboard/payment",
   "/dashboard/staffattendance",
   "/dashboard/registerbook",
@@ -24,31 +25,33 @@ const desktopExpanded = "bg-white/10 text-white font-medium";
 
 export default function D_Menubar({ mobileMenubarOpen, setMobileMenubarOpen }) {
     const location = useLocation();
+    const navigate = useNavigate();
     const currentTab = new URLSearchParams(location.search).get("tab");
+    const activeRegisterTab = currentTab === "staff" ? "staff" : "shop";
+    const activePurchaseTab = currentTab === "sell" ? "sell" : "purchase";
     const showBottomBar = bottomBarRoutes.includes(location.pathname);
-
-    // Check if a child page under each section is currently active
-    const isStaffChildActive = useMemo(() => [
-        "/dashboard/staffattendance",
-        "/dashboard/staffledger",
-    ].includes(location.pathname), [location.pathname]);
 
     const isLedgerBookChildActive = useMemo(() => [
         "/dashboard/ledger",
     ].includes(location.pathname), [location.pathname]);
 
-    const isPurchaseAndSalesBookChildActive = useMemo(() => [
-        "/dashboard/purchasebook",
-        "/dashboard/salesbook"
-    ].includes(location.pathname), [location.pathname]);
+    const isPurchaseAndSalesBookChildActive = useMemo(
+        () => location.pathname === "/dashboard/purchase-sale",
+        [location.pathname],
+    );
 
     // Derive the open menu from the current route instead of using setState in an effect
     const derivedOpenMenu = useMemo(() => {
-        if (isStaffChildActive) return "staff";
         if (isLedgerBookChildActive) return "ledger";
         if (isPurchaseAndSalesBookChildActive) return "purchase";
         return null;
-    }, [isStaffChildActive, isLedgerBookChildActive, isPurchaseAndSalesBookChildActive]);
+    }, [isLedgerBookChildActive, isPurchaseAndSalesBookChildActive]);
+
+    const handleLogout = () => {
+        sessionStorage.removeItem(DEMO_SESSION_KEY);
+        sessionStorage.removeItem(DEMO_CART_KEY);
+        navigate("/login");
+    };
 
     const [openMenu, setOpenMenu] = useState(derivedOpenMenu);
 
@@ -64,10 +67,16 @@ export default function D_Menubar({ mobileMenubarOpen, setMobileMenubarOpen }) {
     return (
         <>
             {/* Desktop View */}
-            <aside className="hidden fixed top-0 left-0 h-screen w-70 bg-linear-to-b from-blue-900 to-teal-600 text-white shadow-xl md:flex flex-col z-50">
+            <aside className="hidden fixed top-0 left-0 h-screen w-72 bg-slate-950 text-white shadow-xl md:flex flex-col z-50">
                 
-                <div className="px-6 pt-8 pb-6 border-b border-white/20">
-                    <h2 className="text-center text-2xl font-semibold">Dashboard</h2>
+                <div className="px-6 py-6 border-b border-white/10">
+                    <div className="flex items-center gap-3">
+                        <div className="grid h-10 w-10 place-items-center rounded-xl bg-teal-500 text-white"><i className="fas fa-clinic-medical"></i></div>
+                        <div>
+                            <p className="text-sm font-bold">Siddheswari</p>
+                            <p className="text-xs text-slate-400">Management Console</p>
+                        </div>
+                    </div>
                 </div>
 
                 <nav className="flex-1 overflow-y-auto no-scrollbar px-6 mt-3 flex flex-col gap-2 text-sm">
@@ -76,31 +85,23 @@ export default function D_Menubar({ mobileMenubarOpen, setMobileMenubarOpen }) {
                         <span>Home</span>
                     </NavLink>
                     {/* <NavLink to="/dashboard/profile" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}><i className="fas fa-user"> </i><span>Profile</span></NavLink> */}
-                    <div>
-                        <button onClick={() => setOpenMenu(openMenu === "staff" ? null : "staff")} className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 ${isStaffChildActive ? "bg-white/10 font-semibold shadow-md" : openMenu === "staff" ? desktopExpanded : desktopInactive}`}>
-                            <div className="flex items-center gap-3">
-                                <i className="fas fa-users"></i>
-                                <span className="font-medium">Staff Details</span>
-                            </div>
-                            <i className={`fas fa-chevron-down transition-transform duration-300 ${openMenu === "staff" ? "rotate-180" : ""}`}></i>
-                        </button>
-                        <div className={`overflow-hidden transform origin-top transition-all duration-300 ease-in-out ${openMenu === "staff" ? "scale-y-100 opacity-100 min-h-fit" : "scale-y-0 opacity-0 max-h-0"}`}>
-                            <div className="ml-6 space-y-2 mt-2 md:text-sm text-xs">
-                                <NavLink to="/dashboard/registerbook?tab=staff" className={() =>`${desktopLink} ${ location.pathname === "/dashboard/registerbook" && currentTab === "staff" ? desktopActive : desktopInactive}`}>
-                                    <i className="fas fa-user"></i>
-                                    Staff Details
-                                </NavLink>
-                                <NavLink to="/dashboard/staffattendance" className={({ isActive }) => `${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
-                                    <i className="fas fa-clipboard-list"></i>
-                                    Staff Attendance
-                                </NavLink>
-                            </div>
-                        </div>
-                    </div>
+                    <NavLink to="/dashboard/staffattendance" className={({ isActive }) => `${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
+                        <i className="fas fa-clipboard-list"></i>
+                        <span>Staff Attendance</span>
+                    </NavLink>
 
+                    <NavLink to="/dashboard/registerbook?tab=shop" className={() =>`${desktopLink} ${ location.pathname === "/dashboard/registerbook" && activeRegisterTab === "shop" ? desktopActive : desktopInactive}`}>
+                        <i className="fas fa-users"></i>
+                        <span>Register Book</span>
+                    </NavLink>
+                    
                     <NavLink to="/dashboard/products" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
                         <i className="fas fa-box"></i>
                         <span>Products</span>
+                    </NavLink>
+                    <NavLink to="/dashboard/companies" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
+                        <i className="fas fa-building"></i>
+                        <span>Company Directory</span>
                     </NavLink>
                     {/* <NavLink to="/dashboard/ledger" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}><i className="fas fa-book"></i><span>Ledger Book</span></NavLink> */}
                     <div>
@@ -133,7 +134,7 @@ export default function D_Menubar({ mobileMenubarOpen, setMobileMenubarOpen }) {
                         <i className="fas fa-chart-bar"></i>
                         <span>Reports & Analytics</span>
                     </NavLink>
-                    {/* <NavLink to="/dashboard/purchase&sale" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}><i className="fas fa-shopping-cart"></i><span>Purchase & Sales Book</span></NavLink> */}
+                    {/* <NavLink to="/dashboard/purchase-sale" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}><i className="fas fa-shopping-cart"></i><span>Purchase & Sales Book</span></NavLink> */}
                     
                     <div>
                         <button onClick={() => setOpenMenu(openMenu === "purchase" ? null : "purchase")} className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 ${isPurchaseAndSalesBookChildActive ? "bg-white/10 font-semibold shadow-md" : openMenu === "purchase" ? desktopExpanded : desktopInactive}`}>
@@ -145,11 +146,11 @@ export default function D_Menubar({ mobileMenubarOpen, setMobileMenubarOpen }) {
                         </button>
                         <div className={`overflow-hidden transform origin-top transition-all duration-300 ease-in-out ${openMenu === "purchase" ? "scale-y-100 opacity-100 max-h-fit" : "scale-y-0 opacity-0 max-h-0"}`}>
                             <div className="ml-6 space-y-2 mt-2 md:text-sm text-xs">
-                                <NavLink to="/dashboard/purchase&sale" className={({ isActive }) => `${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
+                                <NavLink to="/dashboard/purchase-sale?tab=purchase" className={() => `${desktopLink} ${location.pathname === "/dashboard/purchase-sale" && activePurchaseTab === "purchase" ? desktopActive : desktopInactive}`}>
                                     <i className="fas fa-shopping-cart"></i>
                                     Purchase Book
                                 </NavLink>
-                                <NavLink to="/dashboard/salesbook" className={({ isActive }) => `${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
+                                <NavLink to="/dashboard/purchase-sale?tab=sell" className={() => `${desktopLink} ${location.pathname === "/dashboard/purchase-sale" && activePurchaseTab === "sell" ? desktopActive : desktopInactive}`}>
                                     <i className="fas fa-reply"></i>
                                     Sales Book
                                 </NavLink>
@@ -161,14 +162,10 @@ export default function D_Menubar({ mobileMenubarOpen, setMobileMenubarOpen }) {
                         <i className="fas fa-credit-card"></i>
                         <span>Payment</span>
                     </NavLink>
-                    <NavLink to="/dashboard/registerbook?tab=shop" className={() =>`${desktopLink} ${ location.pathname === "/dashboard/registerbook" && currentTab === "shop" ? desktopActive : desktopInactive}`}>
-                        <i className="fas fa-users"></i>
-                        <span>Register Book</span>
-                    </NavLink>
                 </nav>
 
                 <div className="px-6 py-6 border-t border-white/20">
-                    <button className="w-full flex items-center justify-center text-sm gap-2 py-2 rounded-lg bg-red-600 hover:bg-red-700 transition-all duration-200 shadow-md">
+                    <button onClick={handleLogout} className="w-full flex items-center justify-center text-sm gap-2 py-2.5 rounded-lg border border-white/10 bg-white/5 hover:bg-red-600 transition-all duration-200">
                         <i className="fas fa-sign-out-alt"></i>
                         Log Out
                     </button>
@@ -187,14 +184,15 @@ export default function D_Menubar({ mobileMenubarOpen, setMobileMenubarOpen }) {
                     <h2 className="text-center text-2xl font-semibold mt-8 mb-6">Menu</h2>
                     <nav className="flex flex-col gap-3 px-4 text-sm">
                         <NavLink to="/dashboard" end className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-home text-base"></i><span>Home</span></NavLink>
-                        <NavLink to="/dashboard/staffattendance" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-clipboard-list text-base"></i><span>Staff</span></NavLink>
+                        <NavLink to="/dashboard/staffattendance" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-clipboard-list text-base"></i><span>Staff Attendance</span></NavLink>
+                        <NavLink to="/dashboard/registerbook" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-users text-base"></i><span>Register</span></NavLink>
                         <NavLink to="/dashboard/products" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-box text-base"></i><span>Products</span></NavLink>
+                        <NavLink to="/dashboard/companies" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-building text-base"></i><span>Companies</span></NavLink>
                         <NavLink to="/dashboard/ledger" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-book text-base"></i><span>Ledger</span></NavLink>
                         <NavLink to="/dashboard/analytics" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-chart-bar text-base"></i><span>Analytics</span></NavLink>
-                        <NavLink to="/dashboard/purchase&sale" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-shopping-cart text-base"></i><span>Bill Book</span></NavLink>
+                        <NavLink to="/dashboard/purchase-sale" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-shopping-cart text-base"></i><span>Bill Book</span></NavLink>
                         <NavLink to="/dashboard/payment" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-credit-card text-base"></i><span>Payment</span></NavLink>
-                        <NavLink to="/dashboard/registerbook" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-users text-base"></i><span>Register</span></NavLink>
-                        <NavLink to="/login" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-sign-out-alt text-base"></i><span>Logout</span></NavLink>
+                        <NavLink to="/login" onClick={handleLogout} className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-sign-out-alt text-base"></i><span>Logout</span></NavLink>
                     </nav>
                 </aside>
             )}
@@ -202,9 +200,9 @@ export default function D_Menubar({ mobileMenubarOpen, setMobileMenubarOpen }) {
             {showBottomBar && (
             <div className="md:hidden fixed bottom-0 left-0 right-0 bg-blue-600 shadow-xl border-t z-50">
                 <nav className="flex justify-around py-2 text-xs">
-                    <NavLink to="/dashboard/staffattendance" end className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive ? "bg-white text-black" : "text-white"}`}><i className="fas fa-user text-lg"></i><span>Staff</span></NavLink>
+                    {/* <NavLink to="/dashboard/staffattendance" end className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive ? "bg-white text-black" : "text-white"}`}><i className="fas fa-user text-lg"></i><span>Staff</span></NavLink> */}
                     <NavLink to="/dashboard/ledger" className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive? "bg-white text-black": "text-white"}`}><i className="fas fa-book text-lg"></i><span>Ledger</span></NavLink>
-                    <NavLink to="/dashboard/purchase&sale" className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive? "bg-white text-black": "text-white"}`}><i className="fas fa-shopping-cart text-lg"></i><span>Bill Book</span></NavLink>
+                    <NavLink to="/dashboard/purchase-sale" className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive? "bg-white text-black": "text-white"}`}><i className="fas fa-shopping-cart text-lg"></i><span>Bill Book</span></NavLink>
                     <NavLink to="/dashboard/payment" className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive? "bg-white text-black": "text-white"}`}><i className="fas fa-credit-card text-lg"></i><span>Pay</span></NavLink>
                     <button onClick={() => setMobileMenubarOpen(true)} className="flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all text-white"><i className="fas fa-bars text-lg"></i><span>More</span></button>
                 </nav>

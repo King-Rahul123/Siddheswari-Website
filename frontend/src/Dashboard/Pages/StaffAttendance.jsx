@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import ExportPopup from "../Popup/ExportPopup";
 
 const ATTENDANCE_DATA = [
   {
@@ -119,22 +120,14 @@ export default function StaffAttendance() {
                         </select>
                         {/* Export */}
                         <button  onClick={() => setShowExport(true)} className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-medium"><i className="fas fa-file-export mr-2"></i>Export</button>
-                        {showExport && (
-                        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-5">
-                            <div className="bg-white rounded-xl shadow-lg w-80 p-6">
-                                <div className="flex justify-between">
-                                    <h3 className="text-lg font-semibold text-slate-800 mb-4">Export Attendance</h3>
-                                    <button aria-label="Close export modal" className="text-2xl leading-none -mt-5" onClick={() => setShowExport(false)}>&times;</button>
-                                </div>
-                                <div className="flex flex-col gap-3">
-                                    <button onClick={exportPDF} className="w-full py-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-medium"><i className="fas fa-file-pdf"></i> Export as PDF</button>
-                                    <button onClick={exportExcel} className="w-full py-2 rounded-lg bg-green-100 text-green-700 hover:bg-green-200 font-medium"><i className="fas fa-file-excel"></i> Export as Excel</button>
-                                    <button onClick={exportCSV} className="w-full py-2 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200 font-medium"><i className="fas fa-file-csv"></i> Export as CSV</button>
-                                </div>
-                                {/* <button onClick={() => setShowExport(false)} className="mt-4 w-full bg-gray-200 py-2 rounded-lg text-black hover:text-slate-700 text-sm">Cancel</button> */}
-                            </div>
-                        </div>
-                        )}
+                        <ExportPopup
+                            open={showExport}
+                            title="Export Attendance"
+                            onClose={() => setShowExport(false)}
+                            onExportPDF={exportPDF}
+                            onExportExcel={exportExcel}
+                            onExportCSV={exportCSV}
+                        />
                     </div>
                 </div>
             </div>

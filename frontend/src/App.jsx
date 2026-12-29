@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Outlet, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 
 import Header from "./components/Header";
@@ -6,22 +6,31 @@ import Footer from "./components/Footer";
 import Sidebar from "./components/Sidebar";
 
 import Home from "./pages/Home";
+import Store from "./pages/Store";
 import Articals from "./pages/Articals";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
 import Dashboard from "./pages/Dashboard";
-import Analytics from "./Dashboard_pages/Analytics";
-import D_Header from "./Dashboard_Components/D_Header";
-import D_Menubar from "./Dashboard_Components/D_Menubar";
-import Profile from "./Dashboard_pages/Profile";
-import Payment from "./Dashboard_pages/Payment";
-import MedicalLedger from "./Dashboard_pages/Ledger";
-import StaffAttendance from "./Dashboard_pages/StaffAttendance";
-import RegisterBook from "./Dashboard_pages/RegisterBook";
-import Products from "./Dashboard_pages/Products";
-import Purchase_Sale from "./Dashboard_pages/Purchase_Sale";
-import ShowLedger from "./Dashboard_pages/ShowLedger";
+import Analytics from "./Dashboard/Pages/Analytics";
+import D_Header from "./Dashboard/Components/D_Header";
+import D_Menubar from "./Dashboard/Components/D_Menubar";
+import Profile from "./Dashboard/Pages/Profile";
+import Payment from "./Dashboard/Pages/Payment";
+import MedicalLedger from "./Dashboard/Pages/Ledger";
+import StaffAttendance from "./Dashboard/Pages/StaffAttendance";
+import RegisterBook from "./Dashboard/Pages/RegisterBook";
+import Products from "./Dashboard/Pages/Products";
+import CompanyDirectory from "./Dashboard/Pages/CompanyDirectory";
+import Purchase_Sale from "./Dashboard/Pages/Purchase_Sale";
+import ShowLedger from "./Dashboard/Pages/ShowLedger";
+import { isDemoSignedIn } from "./utils/demoSession";
+
+function ProtectedCompanyDirectory() {
+  return isDemoSignedIn()
+    ? <CompanyDirectory />
+    : <Navigate to="/login" replace state={{ from: "/dashboard/companies" }} />;
+}
 
 /* ---------- PUBLIC LAYOUT ---------- */
 function PublicLayout() {
@@ -31,7 +40,7 @@ function PublicLayout() {
     <>
       <Header setSidebarOpen={setSidebarOpen} />
       <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
-      <Home />
+      <Outlet />
       <Footer />
     </>
   );
@@ -42,20 +51,14 @@ function DashboardLayout() {
   const location = useLocation();
   const [mobileMenubarOpen, setMobileMenubarOpen] = useState(false);
 
-  // Show header ONLY
   const showHeader = ["/dashboard", "/dashboard/analytics", "/dashboard/profile"].includes(location.pathname);
 
   return (
-    <div className="flex bg-green-200">                 {/* only flex and bg-green-200 if background need */}
-      {/* WATERMARK */}
-      <div className="fixed inset-0 z-0 pointer-events-none flex items-center justify-center opacity-10">
-        <p className="text-[90px] font-bold text-slate-800 rotate-[-30deg] select-none">Siddheswari & Gita</p>
-      </div>
-      {/* <div className="absolute inset-0 backdrop-blur-md z-0"></div>                     remove it if blur not need */}
+    <div className="min-h-screen bg-[radial-gradient(circle_at_85%_10%,rgba(20,184,166,0.10),transparent_28rem),linear-gradient(135deg,#f8fafc_0%,#eef7f4_100%)]">
       <D_Menubar mobileMenubarOpen={mobileMenubarOpen} setMobileMenubarOpen={setMobileMenubarOpen} />
-      <div className="flex-1 relative z-10">                                            {/* remove relative z-20 and remove z-40 on desktop Menubar view */}
+      <div className="min-h-screen md:ml-72">
         {showHeader && <D_Header setMobileMenubarOpen={setMobileMenubarOpen} />}
-        <div className="md:ml-72 px-4">
+        <div className="px-4 md:px-6 pb-24">
           <Outlet />
         </div>
       </div>
@@ -68,7 +71,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<PublicLayout />} />
+        <Route path="/" element={<PublicLayout />}>
+          <Route index element={<Home />} />
+          <Route path="products" element={<Store />} />
+        </Route>
 
         {/* Standalone pages */}
         <Route path="/login" element={<Login />} />
@@ -86,7 +92,8 @@ export default function App() {
           <Route path="staffattendance" element={<StaffAttendance />} />
           <Route path="registerbook" element={<RegisterBook />} />
           <Route path="products" element={<Products />} />
-          <Route path="purchase&sale" element={<Purchase_Sale />} />
+          <Route path="companies" element={<ProtectedCompanyDirectory />} />
+          <Route path="purchase-sale" element={<Purchase_Sale />} />
         </Route>
       </Routes>
     </BrowserRouter>

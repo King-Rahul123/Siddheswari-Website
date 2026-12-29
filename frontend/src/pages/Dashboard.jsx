@@ -4,7 +4,7 @@ export default function Dashboard() {
     const navigate = useNavigate();
 
     return (
-        <main className="min-h-screen w-full max-w-full overflow-x-hidden pb-20 md:pt-4">
+        <main className="min-h-[calc(100vh-112px)] w-full max-w-full overflow-x-hidden pb-20 pt-4">
             {/* Notification Popup */}
             <div className="fixed top-20 right-10 w-80 bg-white shadow-xl rounded-xl hidden">
                 <div className="bg-teal-700 text-white px-4 py-2 rounded-t-xl font-semibold flex justify-between">
@@ -20,55 +20,59 @@ export default function Dashboard() {
             </div>
 
             {/* Widgets Section */}
-            <div className="px-4 md:px-6 mt-4 md:mt-6">
+            <div className="mt-4 md:mt-6">
                 <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">                    
-                    <div onClick={() => navigate("/dashboard/registerbook")} title="Total Registered Users" className="bg-white rounded-xl shadow p-4 md:p-6 text-center">
-                        <h3 className="text-base sm:text-lg md:text-xl font-semibold">Total Users</h3>
-                        <p className="text-xl md:text-lg mt-2 font-bold">0</p>
+                    <div onClick={() => navigate("/dashboard/registerbook")} title="Total Registered Users" className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md md:p-6">
+                        <div className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700"><i className="fas fa-users"></i></div>
+                        <h3 className="text-sm font-semibold text-slate-500">Total Users</h3>
+                        <p className="mt-1 text-2xl font-bold text-slate-900">0</p>
                     </div>
-                    <div onClick={() => navigate("/dashboard/ledger")} title="Total Dues on Market" className="bg-white rounded-xl shadow p-4 md:p-6 text-center">
-                        <h3 className="text-base sm:text-lg md:text-xl font-semibold">Ledger</h3>
-                        <p className="text-xl md:text-lg mt-2 font-bold">₹0</p>
+                    <div onClick={() => navigate("/dashboard/ledger")} title="Total Dues on Market" className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md md:p-6">
+                        <div className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-amber-50 text-amber-700"><i className="fas fa-book"></i></div>
+                        <h3 className="text-sm font-semibold text-slate-500">Ledger</h3>
+                        <p className="mt-1 text-2xl font-bold text-slate-900">₹0</p>
                     </div>
-                    <div onClick={() => navigate("/dashboard/")} title="Today's Total Sale" className="bg-white rounded-xl shadow p-4 md:p-6 text-center">
-                        <h3 className="text-base sm:text-lg md:text-xl font-semibold">Sales</h3>
-                        <p className="text-xl md:text-lg mt-2 font-bold">₹0</p>
+                    <div onClick={() => navigate("/dashboard/purchase-sale?tab=sell")} title="Today's Total Sale" className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md md:p-6">
+                        <div className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><i className="fas fa-chart-line"></i></div>
+                        <h3 className="text-sm font-semibold text-slate-500">Sales</h3>
+                        <p className="mt-1 text-2xl font-bold text-slate-900">₹0</p>
                     </div>
-                    <div onClick={() => navigate("/dashboard/analytics")} title="Monthly Performance" className="bg-white rounded-xl shadow p-4 md:p-6 text-center">
-                        <h3 className="text-base sm:text-lg md:text-xl font-semibold">Performance</h3>
-                        <p className="text-xl md:text-lg mt-2 font-bold">0%</p>
+                    <div onClick={() => navigate("/dashboard/analytics")} title="Monthly Performance" className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md md:p-6">
+                        <div className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-violet-50 text-violet-700"><i className="fas fa-chart-bar"></i></div>
+                        <h3 className="text-sm font-semibold text-slate-500">Performance</h3>
+                        <p className="mt-1 text-2xl font-bold text-slate-900">0%</p>
                     </div>
                 </div>
             </div>
 
             {/* ===== COMPLAINTS & NEWS ===== */}
-            <div className="px-6 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 bg-white rounded-xl shadow">
-                    <div className="bg-teal-700 text-white px-4 py-3 rounded-t-xl font-semibold">User Complaints</div>
+            <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_12px_35px_rgba(15,23,42,.06)]">
+                    <div className="border-b border-slate-100 px-5 py-4 font-bold text-slate-900">User Complaints</div>
                     <div className="p-4">
-                        <table className="w-full border text-center">
-                            <thead className="bg-green-100">
+                        <table className="w-full text-center text-sm">
+                            <thead className="bg-emerald-50/70 text-slate-600">
                                 <tr>
-                                    <th className="border p-2">User ID</th>
-                                    <th className="border p-2">Complaint</th>
+                                    <th className="rounded-l-lg p-3">User ID</th>
+                                    <th className="rounded-r-lg p-3">Complaint</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colSpan="2" className="border p-3 text-gray-600">Error loading complaints.</td>
+                                    <td colSpan="2" className="p-8 text-slate-400">No complaints available.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow">
-                    <h2 className="bg-teal-700 text-white px-4 py-3 rounded-t-xl font-semibold">News</h2>
-                    <div className="p-4">
-                        <ul className="list-disc pl-5 space-y-2 text-gray-700">
-                            <li>New medicine stock arriving next week.</li>
-                            <li>Annual audit scheduled for September.</li>
-                            <li>Staff meeting on Friday at 5 PM.</li>
+                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_12px_35px_rgba(15,23,42,.06)]">
+                    <h2 className="border-b border-slate-100 px-5 py-4 font-bold text-slate-900">News & Updates</h2>
+                    <div className="p-5">
+                        <ul className="space-y-4 text-sm text-slate-600">
+                            <li className="flex gap-3"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>New medicine stock arriving next week.</li>
+                            <li className="flex gap-3"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-400"></span>Annual audit scheduled for September.</li>
+                            <li className="flex gap-3"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue-500"></span>Staff meeting on Friday at 5 PM.</li>
                         </ul>
                     </div>
                 </div>

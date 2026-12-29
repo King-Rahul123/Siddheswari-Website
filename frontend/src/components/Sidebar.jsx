@@ -5,7 +5,6 @@ const Sidebar = ({ open, setOpen }) => {
     const location = useLocation();
     const isActive = (path) => location.pathname === path ? "text-black font-bold" : "text-white";
 
-  // Auto-close sidebar when screen becomes desktop
     useEffect(() => {
         const handleResize = () => {
             if (window.innerWidth >= 768) {setOpen(false);}
@@ -16,19 +15,23 @@ const Sidebar = ({ open, setOpen }) => {
 
     return (
         <>
-            {open && (<div className="fixed inset-0 bg-black/40 z-40 md:hidden" onClick={() => setOpen(false)} />)}
+            {open && (<div className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-40 md:hidden" onClick={() => setOpen(false)} />)}
 
             {/* Sidebar */}
-            <aside className={`md:hidden fixed top-0 right-0 h-screen w-64 bg-orange-400 shadow-xl z-50 transform transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"}`}>
-                <button className="absolute top-4 right-4 text-4xl font-bold text-black" onClick={() => setOpen(false)} aria-label="Close menu">&times;</button>
+            <aside className={`md:hidden fixed top-0 right-0 h-screen w-72 bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"}`}>
+                <div className="flex items-center justify-between border-b px-5 py-4">
+                    <span className="font-bold text-slate-900">Menu</span>
+                    <button className="grid h-9 w-9 place-items-center rounded-lg bg-slate-100 text-slate-600" onClick={() => setOpen(false)} aria-label="Close menu"><i className="fas fa-times"></i></button>
+                </div>
 
-                <nav className="mt-16 px-6">
-                    <ul className="flex flex-col gap-4 text-lg">
-                        <Link to="/" className={isActive("/")} onClick={() => setOpen(false)}>Home</Link>
-                        <Link to="/articals" className={isActive("/articals")} onClick={() => setOpen(false)}>Services</Link>
-                        <a href="#about" className="text-white" onClick={() => setOpen(false)}>About</a>
-                        <a href="#contact" className="text-white" onClick={() => setOpen(false)}>Contact Us</a>
-                        <Link to="/login" className={isActive("/login")} onClick={() => setOpen(false)}>Sign-in</Link>
+                <nav className="px-5 py-5">
+                    <ul className="flex flex-col gap-2">
+                        <Link to="/" className={`rounded-lg px-4 py-3 ${isActive("/")}`} onClick={() => setOpen(false)}>Home</Link>
+                        <Link to="/products" className={`rounded-lg px-4 py-3 ${isActive("/products")}`} onClick={() => setOpen(false)}>Products</Link>
+                        <Link to="/articals" className={`rounded-lg px-4 py-3 ${isActive("/articals")}`} onClick={() => setOpen(false)}>Companies</Link>
+                        <a href="/#about" className="rounded-lg px-4 py-3 text-slate-700" onClick={() => setOpen(false)}>About</a>
+                        <a href="/#contact" className="rounded-lg px-4 py-3 text-slate-700" onClick={() => setOpen(false)}>Contact Us</a>
+                        <Link to="/login" className="mt-3 rounded-lg bg-teal-700 px-4 py-3 text-center font-semibold text-white" onClick={() => setOpen(false)}>Sign in</Link>
                     </ul>
                 </nav>
             </aside>

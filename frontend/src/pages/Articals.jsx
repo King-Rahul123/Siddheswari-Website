@@ -1,8 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion as Motion } from "framer-motion";
+import {
+  COMPANY_DIRECTORY_UPDATED_EVENT,
+  readCompanyDirectory,
+} from "../data/companyDirectory";
 
 export default function Articals() {
-  const [activeCompany, setActiveCompany] = useState("siddheswari");
+  const location = useLocation();
+  const [companyDirectory, setCompanyDirectory] = useState(readCompanyDirectory);
+  const [activeCompany, setActiveCompany] = useState(() => {
+    if (location.state?.firmId === "new-gita") return "gita";
+    if (location.state?.firmId === "maa-kali") return "maa-kali";
+    return "siddheswari";
+  });
+  const activeFirmId = activeCompany === "siddheswari"
+    ? "new-siddheswari"
+    : activeCompany === "gita"
+      ? "new-gita"
+      : "maa-kali";
+  const partnerCompanies = companyDirectory.find((firm) => firm.id === activeFirmId)?.companies || [];
+
+  useEffect(() => {
+    const refreshDirectory = () => setCompanyDirectory(readCompanyDirectory());
+    window.addEventListener(COMPANY_DIRECTORY_UPDATED_EVENT, refreshDirectory);
+    window.addEventListener("storage", refreshDirectory);
+    return () => {
+      window.removeEventListener(COMPANY_DIRECTORY_UPDATED_EVENT, refreshDirectory);
+      window.removeEventListener("storage", refreshDirectory);
+    };
+  }, []);
 
   const pageVariants = {
     initial: { opacity: 0, y: 30 },
@@ -21,11 +48,19 @@ export default function Articals() {
             <Motion.i className="fas fa-exchange-alt" whileTap={{ rotate: 180 }} transition={{ duration: 0.3 }}/>
           </button>
         </header>
-      ) : (
+      ) : activeCompany === "gita" ? (
         <header className="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-6 py-4 bg-green-500 text-white shadow">
           <button onClick={() => window.history.back()} className="border border-white px-2 py-1 rounded hover:bg-white hover:text-green-600 transition"><i className="fas fa-arrow-left"></i></button>
           <h1 className="text-xl md:text-3xl font-bold text-center">New Gita Enterprise</h1>
-          <button onClick={() => setActiveCompany("siddheswari")} className="border border-white px-3 py-2 rounded hover:bg-white hover:text-green-600 transition">
+          <button onClick={() => setActiveCompany("maa-kali")} aria-label="View Maa Kali Enterprise" className="border border-white px-3 py-2 rounded hover:bg-white hover:text-green-600 transition">
+            <Motion.i className="fas fa-exchange-alt" whileTap={{ rotate: 180 }} transition={{ duration: 0.3 }}/>
+          </button>
+        </header>
+      ) : (
+        <header className="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-6 py-4 bg-teal-800 text-white shadow">
+          <button onClick={() => window.history.back()} className="border border-white px-2 py-1 rounded hover:bg-white hover:text-teal-800 transition"><i className="fas fa-arrow-left"></i></button>
+          <h1 className="text-xl md:text-3xl font-bold text-center">Maa Kali Enterprise</h1>
+          <button onClick={() => setActiveCompany("siddheswari")} aria-label="View New Siddheswari Distributors" className="border border-white px-3 py-2 rounded hover:bg-white hover:text-teal-800 transition">
             <Motion.i className="fas fa-exchange-alt" whileTap={{ rotate: 180 }} transition={{ duration: 0.3 }}/>
           </button>
         </header>
@@ -55,7 +90,7 @@ export default function Articals() {
                 hospitals, pharmacies, and medical professionals across the region.
               </p>
               <p>
-                The company was founded and is led by <strong>Prasanta Kumar Adak</strong> and <strong>Rahull Kumar Adak</strong>,
+                The company was founded and is led by <strong>Prasanta Kumar Adak</strong> and <strong>Rahul Kumar Adak</strong>,
                 the proprietors of New Siddheswari Distributors, who brings over two decades of experience in pharmaceutical distribution. 
                 His leadership, ethical business values, and deep understanding of the healthcare supply chain have been 
                 instrumental in building the company’s strong reputation and long-standing relationships with clients.
@@ -83,36 +118,18 @@ export default function Articals() {
 
               <h2 className="text-3xl font-bold text-amber-500 border-b-2 border-amber-500 pb-2">Company List</h2>
               <p>At New Siddheswari Medical Distributors, we collaborate with a variety of reputable pharmaceutical companies to ensure a diverse range of products. Our partners include:</p>
-              <ul className="pl-20 pr-10 list-disc column columns-2">
-                <li>Abbott India Ltd.</li>
-                <li>Abbott Health Care</li>
-                <li>Ajanta Pharma Ltd.</li>
-                <li>Apex Laboratories</li>
-                <li>Aristo Pharmaceuticals Pvt Ltd.</li>
-                <li>Ballisa</li>
-                <li>Corpus Life Science Pvt Ltd.</li>
-                <li>DEYS MEDICAL</li>
-                <li>Dr. Reddy's Laboratories</li>
-                <li>Galderma</li>
-                <li>Glenmark Pharmaceuticals</li>
-                <li>Greenco Biological Pvt Ltd.</li>
-                <li>Hegde & Hegde</li>
-                <li>Intas Pharmaceuticals</li>
-                <li>IPCA Laboratories</li>
-                <li>JB Chemicals & Pharmaceuticals</li>
-                <li>KLM Laboratories</li>
-                <li>Knockworld Pharma</li>
-                <li>Lupin Limited</li>
-                <li>Lyceum Life Science</li>
-                <li>Martin & Harris Pvt Ltd.</li>
-                <li>Merck Specialities & Procter & Gamble Health Care Ltd.</li>
-                <li>MSN Labs</li>
-                <li>Mudi Mundi Pharma</li>
-                <li>P.L Pharma</li>
-                <li>RKG Pharma</li>
-                <li>Shine Pharmaceuticals</li>
-                <li>Strassenburg Pharmaceuticals</li>
-              </ul>
+              {partnerCompanies.length > 0 ? (
+                <ul className="grid list-none grid-cols-1 gap-3 sm:grid-cols-2">
+                  {partnerCompanies.map((company) => (
+                    <li key={company.id} className="flex items-center gap-3 rounded-lg border border-amber-100 bg-amber-50/60 p-3">
+                      {company.logo
+                        ? <img src={company.logo} alt="" className="h-10 w-10 rounded-md border border-slate-200 bg-white object-contain p-1" />
+                        : <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-amber-100 text-xs font-bold text-amber-800">{company.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span>}
+                      <span>{company.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="rounded-lg bg-amber-50 p-4 text-slate-600">No partner companies have been added for this firm yet.</p>}
 
               <h2 className="text-2xl font-bold text-amber-500 border-b-2 border-amber-500 pb-2">Our Mission</h2>
               <p>Our mission is to ensure the availability of essential medicines to all who need them. We are dedicated to improving healthcare outcomes by providing safe, effective, and affordable pharmaceutical products. Our core values include integrity, customer satisfaction, and continuous improvement in all areas of our business.</p>
@@ -169,32 +186,18 @@ export default function Articals() {
 
               <h2 className="text-2xl font-bold text-green-600 border-b border-green-400 pb-2">Company Lists</h2>
               <p>As a dedicated supplier, New Gita Enterprise offers:</p>
-              <ul className="pl-20 pr-10 list-disc column columns-2">
-                <li>Alkem Laboratories</li>
-                <li>Apple Life Science</li>
-                <li>Caplet India Pvt Ltd.</li>
-                <li>Cipla Ltd.</li>
-                <li>D.D Pharmaceuticals</li>
-                <li>Emcure Pharmaceuticals</li>
-                <li>Evangel PharmaceuticalsPvt Ltd.</li>
-                <li>Geno Pharmaceuticals</li>
-                <li>Glowderma Lab</li>
-                <li>Griffin Biogenesis Pvt Ltd.</li>
-                <li>GSK</li>
-                <li>ICPA</li>
-                <li>Karnataka Antibiotic Pvt Ltd. (KAPL)</li>
-                <li>Macleods Pharmaceuticals</li>
-                <li>Mankind Pharma Ltd (All Division)</li>
-                <li>Meyer Organics</li>
-                <li>Smart Laboratories</li>
-                <li>Smartway Wellness</li>
-                <li>Sun Pharma Distributors Limited (All Division)</li>
-                <li>Sun Pharma Distributors (Ranbaxy)</li>
-                <li>Sun Pharma Distributors Limited (OTC)</li>
-                <li>Sundyota Numandis Pharmaceuticals</li>
-                <li>USV</li>
-                <li>Zuventus healthcare</li>
-              </ul>
+              {partnerCompanies.length > 0 ? (
+                <ul className="grid list-none grid-cols-1 gap-3 sm:grid-cols-2">
+                  {partnerCompanies.map((company) => (
+                    <li key={company.id} className="flex items-center gap-3 rounded-lg border border-green-100 bg-green-50/60 p-3">
+                      {company.logo
+                        ? <img src={company.logo} alt="" className="h-10 w-10 rounded-md border border-slate-200 bg-white object-contain p-1" />
+                        : <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-green-100 text-xs font-bold text-green-800">{company.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span>}
+                      <span>{company.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="rounded-lg bg-green-50 p-4 text-slate-600">No partner companies have been added for this firm yet.</p>}
 
               <h2 className="text-2xl font-bold text-green-600 border-b border-green-400 pb-2">Quality Assurance</h2>
               <p>Quality is at the core of what we do. We meticulously source products from reputable manufacturers, ensuring they meet all safety and regulatory standards. Regular audits and quality checks allow us to maintain our high standards and provide our clients with the best.</p>
@@ -208,6 +211,41 @@ export default function Articals() {
               </div>
             </Motion.article>
             )}
+
+            {activeCompany === "maa-kali" && (
+              <Motion.article
+                key="maa-kali"
+                variants={pageVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                transition={{ duration: 0.45, ease: "easeInOut" }}
+                className="space-y-6"
+              >
+                <img src="/assets/Maa%20Kali.png" alt="Maa Kali Enterprise" className="mx-auto max-h-80 rounded-3xl bg-amber-50 object-contain p-4 shadow" />
+                <h2 className="text-3xl font-bold text-teal-800 border-b-2 border-teal-700 pb-2">About Maa Kali Enterprise</h2>
+                <p>Maa Kali Enterprise is one of the three distribution firms featured on the Siddheswari Distributors website. Detailed company information for this firm is not available yet.</p>
+                <h2 className="text-2xl font-bold text-teal-800 border-b border-teal-700 pb-2">Partner companies</h2>
+                {partnerCompanies.length > 0 ? (
+                  <ul className="grid list-none grid-cols-1 gap-3 sm:grid-cols-2">
+                    {partnerCompanies.map((company) => (
+                      <li key={company.id} className="flex items-center gap-3 rounded-lg border border-teal-100 bg-teal-50/60 p-3">
+                        {company.logo
+                          ? <img src={company.logo} alt="" className="h-10 w-10 rounded-md border border-slate-200 bg-white object-contain p-1" />
+                          : <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-teal-100 text-xs font-bold text-teal-800">{company.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span>}
+                        <span>{company.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="rounded-lg bg-teal-50 p-4 text-slate-600">No partner companies have been added for this firm yet.</p>}
+                <h2 className="text-2xl font-bold text-teal-800 border-b border-teal-700 pb-2">Contact</h2>
+                <p>For information about Maa Kali Enterprise, please contact our team.</p>
+                <div className="space-y-2">
+                  <p><i className="fas fa-phone-alt mr-2"></i><strong>Phone:</strong> +91 80163 27633</p>
+                  <p><i className="fas fa-envelope mr-2"></i><strong>Email:</strong> siddheswaritelecomghatal@gmail.com</p>
+                </div>
+              </Motion.article>
+            )}
           </AnimatePresence>
         </div>
       </main>
@@ -217,9 +255,13 @@ export default function Articals() {
         <footer className="bg-amber-500/85 text-white text-center p-4 bottom-0 w-full">
           <p>@ {new Date().getFullYear()} New Siddheswari Distributors. All rights reserved.</p>
         </footer>
-      ) : (
+      ) : activeCompany === "gita" ? (
         <footer className="bg-green-500/85 text-white text-center p-4 bottom-0 w-full">
           <p>@ {new Date().getFullYear()} New Gita Enterprise. All rights reserved.</p>
+        </footer>
+      ) : (
+        <footer className="bg-teal-800 text-white text-center p-4 bottom-0 w-full">
+          <p>@ {new Date().getFullYear()} Maa Kali Enterprise. All rights reserved.</p>
         </footer>
       )}
     </div>

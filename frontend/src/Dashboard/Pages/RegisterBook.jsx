@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import Popup from "./Popup";
+import AddShopPopup from "../Popup/AddShopPopup";
+import AddStaffPopup from "../Popup/AddStaffPopup";
 
 export default function RegisterBook() {
     const [searchParams, setSearchParams] = useSearchParams();
     const tabFromURL = searchParams?.get?.("tab") || null;
 
-    const [activeTab, setActiveTab] = useState(tabFromURL || "shop");
+    const activeTab = tabFromURL === "staff" ? "staff" : "shop";
     
     const [openPopup, setOpenPopup] = useState(false);
-    const [popupType, setPopupType] = useState("staff");
     
     const staffData = [];
     const shopData = [];
@@ -69,12 +69,14 @@ export default function RegisterBook() {
             <div className="bg-white rounded-xl shadow-sm border p-4">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
                     <div className="flex md:flex-wrap gap-2">
-                        <button onClick={() => { setActiveTab("staff"); setSearchParams({ tab: "staff" }); }} className={`text-sm md:text-base px-3 md:px-4 py-2 rounded-lg font-medium transition ${ activeTab === "staff"? "bg-blue-600 text-white": "bg-gray-100 text-slate-600 hover:bg-gray-200"}`}><i className="fas fa-user"></i> Staff Details</button>
-                        <button onClick={() => { setActiveTab("shop"); setSearchParams({ tab: "shop" }); }} className={`text-sm md:text-base px-3 md:px-4 py-2 rounded-lg font-medium transition ${ activeTab === "shop"? "bg-blue-600 text-white": "bg-gray-100 text-slate-600 hover:bg-gray-200"}`}><i className="bi bi-building"></i> Shop Details</button>
+                        <button onClick={() => setSearchParams({ tab: "staff" })} className={`text-sm md:text-base px-3 md:px-4 py-2 rounded-lg font-medium transition ${ activeTab === "staff"? "bg-blue-600 text-white": "bg-gray-100 text-slate-600 hover:bg-gray-200"}`}><i className="fas fa-user"></i> Staff Details</button>
+                        <button onClick={() => setSearchParams({ tab: "shop" })} className={`text-sm md:text-base px-3 md:px-4 py-2 rounded-lg font-medium transition ${ activeTab === "shop"? "bg-blue-600 text-white": "bg-gray-100 text-slate-600 hover:bg-gray-200"}`}><i className="bi bi-building"></i> Shop Details</button>
                     </div>
-                    <button title="Add Staff" onClick={() => {setPopupType("staff");setOpenPopup(true);}} className={`flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition font-medium whitespace-nowrap ${activeTab === "staff"? "block":"hidden"}`}><i className="fas fa-plus mr-2"></i>Add Staff</button>
-                    <button title="Register Shop" onClick={() => {setPopupType("shop");setOpenPopup(true);}} className={`flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition font-medium whitespace-nowrap ${activeTab === "shop"? "block":"hidden"}`}><i className="fas fa-plus mr-2"></i>Register</button>
-                    <Popup open={openPopup} type={popupType} onClose={() => setOpenPopup(false)} />
+                    <button title="Add Staff" onClick={() => setOpenPopup(true)} className={`flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition font-medium whitespace-nowrap ${activeTab === "staff"? "block":"hidden"}`}><i className="fas fa-plus mr-2"></i>Add Staff</button>
+                    <button title="Register Shop" onClick={() => setOpenPopup(true)} className={`flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition font-medium whitespace-nowrap ${activeTab === "shop"? "block":"hidden"}`}><i className="fas fa-plus mr-2"></i>Register</button>
+                    {openPopup && (activeTab === "staff"
+                        ? <AddStaffPopup onClose={() => setOpenPopup(false)} />
+                        : <AddShopPopup onClose={() => setOpenPopup(false)} />)}
                 </div>
 
                 {/* Search */}

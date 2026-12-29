@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import Popup from "../Dashboard_pages/Popup";
+import ProfilePopup from "../Popup/ProfilePopup";
 
 export default function D_Header({ setMobileMenubarOpen }) {
     const [time, setTime] = useState(new Date());
@@ -13,16 +12,19 @@ export default function D_Header({ setMobileMenubarOpen }) {
     }, []);
 
     return (
-        <div className="md:ml-70 px-6 pt-6 max-w-screen">
-            <header className="flex items-center justify-between rounded-xl bg-linear-to-r from-blue-600 to-teal-500 text-white px-6 py-4 shadow-lg">
-                <h2 className="text-xl font-semibold hidden md:flex md:flex-row flex-col gap-2">Welcome<p className="text-yellow-300 italic">Prasanta Kumar Adak</p>!</h2>
-                <h2 className="md:hidden flex text-lg font-semibold">Dashboard</h2>
+        <div className="px-4 pt-4 md:px-6 md:pt-6">
+            <header className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm md:px-6 md:py-4">
+                <div className="hidden md:block">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Overview</p>
+                    <h2 className="mt-1 text-lg font-bold text-slate-900">Welcome, <span className="text-teal-700">Prasanta Kumar Adak</span></h2>
+                </div>
+                <h2 className="text-lg font-bold text-slate-900 md:hidden">Dashboard</h2>
                 
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-3">
                     {/* Date & Time */}
-                    <div className="text-sm text-right leading-tight hidden md:flex md:flex-col">
-                        <p className="text-black font-bold">{time.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}</p>
-                        <p className="font-mono text-black font-bold">{time.toLocaleTimeString()}</p>
+                    <div className="hidden text-right leading-tight md:flex md:flex-col">
+                        <p className="text-xs font-bold text-slate-700">{time.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}</p>
+                        <p className="mt-1 font-mono text-xs text-slate-500">{time.toLocaleTimeString()}</p>
                     </div>
 
                     {/* Notification */}
@@ -42,7 +44,7 @@ export default function D_Header({ setMobileMenubarOpen }) {
                     </button>
                 </div>
             </header>
-            <Popup open={profileOpen} onClose={() => setProfileOpen(false)} type="profile" anchorRect={profileAnchor} />
+            <ProfilePopup open={profileOpen} onClose={() => setProfileOpen(false)} anchorRect={profileAnchor} />
         </div>
     );
 }

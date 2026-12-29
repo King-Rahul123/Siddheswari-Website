@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
@@ -75,7 +76,8 @@ const sellBills = {
 };
 
 export default function Purchase_Sale() {
-    const [activeTab, setActiveTab] = useState("purchase");
+    const [searchParams, setSearchParams] = useSearchParams();
+    const activeTab = searchParams.get("tab") === "sell" ? "sell" : "purchase";
     const [company, setCompany] = useState("");
     const [purchaseBillNo, setPurchaseBillNo] = useState("");
     const [expandedBill, setExpandedBill] = useState(null);
@@ -99,7 +101,7 @@ export default function Purchase_Sale() {
             {/* Tabs */}
             <div className="flex gap-4 mb-6">
                 {["purchase", "sell"].map((tab) => (
-                    <button key={tab} onClick={() => setActiveTab(tab)} className={`px-5 py-2 rounded-lg font-medium capitalize ${ activeTab === tab ? "bg-blue-600 text-white" : "bg-white border"}`}>{tab} Details</button>
+                    <button key={tab} onClick={() => setSearchParams({ tab })} className={`px-5 py-2 rounded-lg font-medium capitalize ${ activeTab === tab ? "bg-blue-600 text-white" : "bg-white border"}`}>{tab} Details</button>
                 ))}
             </div>
 

@@ -1,16 +1,75 @@
 @import 'tailwindcss';
 
+@theme {
+  --font-sans: "Inter", "Segoe UI", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: Arial, sans-serif;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  background-image: url('https://wallpapers.com/images/hd/medicine-pictures-1200-x-630-f9t70nxpi2n2ujwz.jpg');
-  background-attachment: fixed;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
-  color: #333;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(20, 184, 166, 0.08), transparent 24rem),
+    radial-gradient(circle at 88% 70%, rgba(245, 158, 11, 0.06), transparent 22rem),
+    #f6f8f7;
+  color: #0f172a;
+}
+
+::selection {
+  background: #99f6e4;
+  color: #134e4a;
+}
+
+.contact-form-field {
+  display: block;
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background-color: #fff !important;
+  padding: 0.875rem 1rem;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f766e;
+  color-scheme: light;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  opacity: 1 !important;
+}
+
+.contact-form-field:focus {
+  border-color: #0f766e;
+  outline: 3px solid rgba(15, 118, 110, 0.16);
+}
+
+.contact-form-field::placeholder {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+  opacity: 1 !important;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(20, 184, 166, 0.28);
+  outline-offset: 2px;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: 180ms;
 }
 
 /* TAILWIND COMPONENTS */

@@ -2,13 +2,13 @@ import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
-    <footer className="bg-teal-900 text-white mt-16">
+    <footer className="border-t border-white/5 bg-[linear-gradient(135deg,#082f2b_0%,#0b3b35_100%)] text-white">
         {/* Main Footer */}
         <div className="max-w-full mx-auto md:px-22 px-6 text-center py-12 grid grid-cols-1 md:grid-cols-4 gap-10">
             {/* Company Info */}
             <div className="flex flex-col items-center md:items-start text-center md:text-left">
-                <img src="https://thumbs.dreamstime.com/z/medical-pharmacy-heart-healthcare-logo-vector-graphic-design-medical-pharmacy-heart-healthcare-logo-vector-graphic-design-template-158027818.jpg" alt="Siddheswari Distributor" className="h-20 w-20 rounded-full border-2 border-white mb-4"/>
-                <h3 className="text-xl font-semibold mb-3">Siddheswari Distributor</h3>
+                <img src="/assets/Maa%20Kali.png" alt="Maa Kali" className="mb-4 h-20 w-20 rounded-full border-2 border-amber-300 bg-amber-50 object-contain p-1"/>
+                <h3 className="text-xl font-semibold mb-3">Siddheswari Distributors</h3>
                 <p className="text-sm text-teal-100 leading-relaxed">Trusted medical distributor delivering quality pharmaceutical products with reliability and care.<br /><br />
                     <span className="font-medium">Your Health, Our Priority.</span>
                 </p>
@@ -28,12 +28,11 @@ export default function Footer() {
                         New Gita Enterprise<br />
                         <span className="ml-5 text-teal-100 text-sm"><i className="fas fa-phone-alt mr-1"></i> 80163 27633</span>
                     </p>
-
-                    {/* <p>
+                    <p>
                         <i className="fas fa-clinic-medical mr-2"></i>
-                        Siddheswari Pharma Services<br />
-                        <span className="ml-5"><i className="fas fa-phone-alt mr-1"></i> 9XXXXXXXXX</span>
-                    </p> */}
+                        Maa Kali Enterprise<br />
+                        <span className="ml-5 text-teal-100 text-sm"><i className="fas fa-phone-alt mr-1"></i> 80163 27633</span>
+                    </p>
                 </div>
             </div>
 
@@ -42,10 +41,11 @@ export default function Footer() {
                 <h3 className="text-xl font-semibold mb-8">Quick Links</h3>
                 <ul className="space-y-3 text-sm text-teal-100 text-center">
                     <li><Link to="/" className="hover:text-white transition hover:underline">Home</Link></li>
-                    <li><a href="#about" className="hover:text-white transition hover:underline">About Us</a></li>
+                    <li><Link to="/products" className="hover:text-white transition hover:underline">Products</Link></li>
+                    <li><a href="/#about" className="hover:text-white transition hover:underline">About Us</a></li>
                     <li><Link to="/articals" className="hover:text-white transition hover:underline">Articles</Link></li>
-                    <li><a href="#contact" className="hover:text-white transition hover:underline">Contact</a></li>
-                    <li><Link to="/login" className="hover:text-white transition hover:underline">Sign In</Link></li>
+                    <li><a href="/#contact" className="hover:text-white transition hover:underline">Contact</a></li>
+                    {/* <li><Link to="/login" className="hover:text-white transition hover:underline">Sign In</Link></li> */}
                 </ul>
             </div>
 

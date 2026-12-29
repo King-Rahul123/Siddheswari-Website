@@ -1,36 +1,15 @@
 import { useState } from "react";
+import { readInventory, saveInventory } from "../../data/products";
+import ExportPopup from "../Popup/ExportPopup";
+import ImportPopup from "../Popup/ImportPopup";
 
 export default function Products() {
+    const [products, setProducts] = useState(readInventory);
     const [search, setSearch] = useState("");
     const [showExport, setShowExport] = useState(false);
-    const [showUpload, setShowUpload] = useState(false);
-    const [uploadFile, setUploadFile] = useState(null);
+    const [showImport, setShowImport] = useState(false);
+    const [importFile, setImportFile] = useState(null);
     const [company, setCompany] = useState("all");
-
-    const products = [
-        {
-            id: "B001",
-            name: "Paracetamol 500mg",
-            company: "Cipla",
-            batch: "CPM241",
-            expiry: "12/2026",
-            stock: 320,
-            mrp: 22,
-            ptr: 18,
-            pts: 17,
-        },
-        {
-            id: "B002",
-            name: "Amlodipine 5mg",
-            company: "Sun Pharma",
-            batch: "SUN311",
-            expiry: "06/2025",
-            stock: 12,
-            mrp: 85,
-            ptr: 72,
-            pts: null,
-        },
-    ];
 
     const companies = ["all", ...new Set(products.map(p => p.company))];
 
@@ -167,8 +146,8 @@ export default function Products() {
     };
 
     // ================= FILE UPLOAD FUNCTIONS ====================
-    const handleUpload = () => {
-        if (!uploadFile) return;
+    const handleImport = () => {
+        if (!importFile) return;
         const reader = new FileReader();
         reader.onload = (e) => {
             const text = e.target.result;
@@ -192,14 +171,14 @@ export default function Products() {
             })
             .filter(Boolean);
 
-            // TEMP: log data (replace with API / state update)
-            console.log("Uploaded Products:", uploadedProducts);
+            saveInventory(uploadedProducts);
+            setProducts(uploadedProducts);
 
             alert(`${uploadedProducts.length} products uploaded successfully`);
-            setShowUpload(false);
-            setUploadFile(null);
+            setShowImport(false);
+            setImportFile(null);
         };
-        reader.readAsText(uploadFile);
+        reader.readAsText(importFile);
     };
     
     return (
@@ -212,44 +191,24 @@ export default function Products() {
                     </div>
 
                     <div className="flex w-full md:w-auto gap-2 justify-end">
-                        <button onClick={() => setShowUpload(true)} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 border rounded-lg hover:bg-slate-50"><i className="fas fa-upload"></i>Upload</button>
+                        <button onClick={() => setShowImport(true)} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 border rounded-lg hover:bg-slate-50"><i className="fas fa-file-import"></i>Import</button>
                         <button  onClick={() => setShowExport(true)} className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-medium"><i className="fas fa-file-export mr-2"></i>Export</button>
                     </div>
-                    {showExport && (
-                        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-5">
-                            <div className="bg-white rounded-xl shadow-lg w-80 p-6">
-                                <div className="flex justify-between">
-                                    <h3 className="text-lg font-semibold text-slate-800 mb-4">Export Attendance</h3>
-                                    <button aria-label="Close export modal" className="text-2xl leading-none -mt-5" onClick={() => setShowExport(false)}>&times;</button>
-                                </div>
-                                <div className="flex flex-col gap-3">
-                                    <button onClick={exportPDF} className="w-full py-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-medium"><i className="fas fa-file-pdf"></i> Export as PDF</button>
-                                    <button onClick={exportExcel} className="w-full py-2 rounded-lg bg-green-100 text-green-700 hover:bg-green-200 font-medium"><i className="fas fa-file-excel"></i> Export as Excel</button>
-                                    <button onClick={exportCSV} className="w-full py-2 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200 font-medium"><i className="fas fa-file-csv"></i> Export as CSV</button>
-                                </div>
-                                {/* <button onClick={() => setShowExport(false)} className="mt-4 w-full bg-gray-200 py-2 rounded-lg text-black hover:text-slate-700 text-sm">Cancel</button> */}
-                            </div>
-                        </div>
-                    )}
-                    {showUpload && (
-                        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-5">
-                            <div className="bg-white rounded-xl shadow-lg w-96 p-6">
-                                <div className="flex justify-between items-center mb-4">
-                                    <h3 className="text-lg font-semibold text-slate-800">Upload Products</h3>
-                                    <button onClick={() => setShowUpload(false)} className="text-2xl leading-none">&times;</button>
-                                </div>
-                                {/* Upload Field */}
-                                <label className="block mb-3 text-sm font-medium text-slate-600">Upload CSV / Excel File</label>
-                                <input type="file" accept=".csv,.xls,.xlsx" onChange={(e) => setUploadFile(e.target.files[0])} className="w-full border rounded-lg p-2 mb-4" />
-                                <div className="flex gap-3">
-                                    <button onClick={handleUpload} disabled={!uploadFile} className="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
-                                    <i className="fas fa-cloud-upload-alt mr-2"></i>Upload</button>
-                                    <button onClick={() => setShowUpload(false)} className="flex-1 bg-gray-200 py-2 rounded-lg hover:bg-gray-300">Cancel</button>
-                                </div>
-                                <p className="text-xs text-slate-400 mt-3">Format: Product, Company, Batch, Expiry, Stock, MRP, PTR, PTS</p>
-                            </div>
-                        </div>
-                    )}
+                    <ExportPopup
+                        open={showExport}
+                        title="Export Products"
+                        onClose={() => setShowExport(false)}
+                        onExportPDF={exportPDF}
+                        onExportExcel={exportExcel}
+                        onExportCSV={exportCSV}
+                    />
+                    <ImportPopup
+                        open={showImport}
+                        file={importFile}
+                        onFileChange={(event) => setImportFile(event.target.files[0] || null)}
+                        onImport={handleImport}
+                        onClose={() => setShowImport(false)}
+                    />
                 </div>
             </div>
 
