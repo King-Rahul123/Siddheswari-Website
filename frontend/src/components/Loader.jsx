@@ -1,112 +1,89 @@
-import "../CSS/Loader.css";
+import { useEffect, useRef, useState } from "react";
+import "../loader.css";
 
-export default function Loader({ message }) {
-    return (
-        <div
-            className="pharma-loader"
-            role="status"
-            aria-live="polite"
-        >
-            {/* Background Effects */}
-            <div className="pharma-grid"></div>
-            <div className="pharma-glow pharma-glow-one"></div>
-            <div className="pharma-glow pharma-glow-two"></div>
+const TITLE = "New Siddheswari Distributors";
+const EXIT_MS = 900;
 
-            <div className="pharma-content">
+// Fixed values (no Math.random) so re-renders don't make the sparks jump.
+const SPARKS = Array.from({ length: 36 }, (_, i) => ({
+  "--x": `${(i * 37) % 100}%`,
+  "--size": `${3 + ((i * 7) % 6)}px`,
+  "--time": `${3 + ((i * 13) % 30) / 10}s`,
+  "--delay": `${-((i * 17) % 50) / 10}s`,
+  "--drift": `${((i * 29) % 80) - 40}px`,
+}));
 
-                {/* Brand Name */}
-                <div className="pharma-brand">
-                    <i className="fas fa-staff-snake"></i>
+/**
+ * <Loader />                      loops until you unmount it (route / data loading)
+ * <Loader onFinish={fn} />        intro: plays, bursts open, then calls fn
+ */
+export default function Loader({ message, onFinish, minDuration = 3600 }) {
+  const [leaving, setLeaving] = useState(false);
+  const finishRef = useRef(onFinish);
+  const isIntro = Boolean(onFinish);
 
-                    <h1>SIDDHESWARI</h1>
+  useEffect(() => {
+    finishRef.current = onFinish;
+  }, [onFinish]);
 
-                    <p>MEDICAL DISTRIBUTORS</p>
-                </div>
+  useEffect(() => {
+    if (!isIntro) return;
+    let exitTimer;
+    const startTimer = setTimeout(() => {
+      setLeaving(true);
+      exitTimer = setTimeout(() => finishRef.current?.(), EXIT_MS);
+    }, minDuration);
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(exitTimer);
+    };
+  }, [isIntro, minDuration]);
 
-                {/* Pharmaceutical Animation */}
-                <div className="pharma-scene">
+  return (
+    <div
+      className={`loader${leaving ? " loader--leaving" : ""}`}
+      role="status"
+      aria-label={`Loading ${TITLE}`}
+    >
+      <div className="sparks" aria-hidden="true">
+        {SPARKS.map((style, i) => (
+          <i key={i} style={style}></i>
+        ))}
+      </div>
 
-                    {/* Molecular Orbits */}
-                    <div className="pharma-orbit orbit-one">
-                        <span></span>
-                    </div>
-
-                    <div className="pharma-orbit orbit-two">
-                        <span></span>
-                    </div>
-
-                    <div className="pharma-orbit orbit-three">
-                        <span></span>
-                    </div>
-
-                    {/* Floating Medical Symbols */}
-                    <span className="medical-cross cross-one">+</span>
-                    <span className="medical-cross cross-two">+</span>
-                    <span className="medical-cross cross-three">+</span>
-                    <span className="medical-cross cross-four">+</span>
-
-                    {/* Animated Capsule */}
-                    <div className="pharma-capsule">
-
-                        <div className="capsule-half capsule-top"></div>
-
-                        <div className="capsule-particles">
-                            {Array.from({ length: 20 }).map((_, i) => (
-                                <i
-                                    key={i}
-                                    style={{
-                                        "--x": `${Math.cos(i * Math.PI / 10) * (28 + (i % 4) * 9)}px`,
-                                        "--y": `${Math.sin(i * Math.PI / 10) * (28 + (i % 4) * 9)}px`,
-                                        "--delay": `${(i % 5) * 0.04}s`,
-                                    }}
-                                />
-                            ))}
-                        </div>
-
-                        <div className="capsule-half capsule-bottom"></div>
-
-                    </div>
-                </div>
-
-                {/* ECG Heartbeat */}
-                <div className="pharma-heartbeat">
-                    <svg viewBox="0 0 280 60">
-                        <path
-                            className="heartbeat-track"
-                            d="M0 32 H75 L88 20 L100 45 L120 5 L138 54 L153 32 H280"
-                        />
-
-                        <path
-                            className="heartbeat-line"
-                            d="M0 32 H75 L88 20 L100 45 L120 5 L138 54 L153 32 H280"
-                        />
-                    </svg>
-                </div>
-
-                {/* Loading Message */}
-                <div className="pharma-message">
-                    {message || "Preparing your experience"}
-
-                    <span className="pharma-dots">
-                        <i></i>
-                        <i></i>
-                        <i></i>
-                    </span>
-                </div>
-
-                {/* Animated Loading Bar */}
-                <div className="pharma-progress">
-                    <div></div>
-                </div>
-
-                {/* Brand Tagline */}
-                <p className="pharma-tagline">
-                    Quality Medicines
-                    <span> • </span>
-                    Trusted Distribution
-                </p>
-
-            </div>
+      <div className="loader-container">
+        <div className="stage">
+          <div className="rays" aria-hidden="true"></div>
+          <div className="shockwave" aria-hidden="true"></div>
+          <div className="shockwave" aria-hidden="true"></div>
+          <div className="orbit orbit--dots" aria-hidden="true"></div>
+          <div className="orbit orbit--fire" aria-hidden="true"></div>
+          <div className="medallion">
+            <img src="/assets/Maa Kali.png" alt="Maa Kali" />
+            <span className="shine" aria-hidden="true"></span>
+          </div>
         </div>
-    );
+
+        <div className="loader-title" aria-hidden="true">
+          {TITLE.split("").map((letter, i) => (
+            <span
+              key={i}
+              style={{
+                animationDelay: `${0.5 + i * 0.08}s, ${1.4 + i * 0.08}s`,
+              }}
+            >
+              {letter === " " ? "\u00a0" : letter}
+            </span>
+          ))}
+        </div>
+
+        {isIntro && (
+          <div className="progress" aria-hidden="true">
+            <b style={{ animationDuration: `${minDuration}ms` }}></b>
+          </div>
+        )}
+        {message && <p className="loader-message">{message}</p>}
+      </div>
+    </div>
+  );
 }
