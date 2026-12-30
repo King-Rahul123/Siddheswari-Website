@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 
-// import Loader from "./Components/IntroLoader";
+import Intro from "./Components/IntroLoader";
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
 import Sidebar from "./Components/Sidebar";
