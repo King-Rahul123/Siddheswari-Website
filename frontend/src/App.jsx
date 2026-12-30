@@ -26,7 +26,6 @@ import CompanyDirectory from "./Dashboard/Pages/CompanyDirectory";
 import Purchase_Sale from "./Dashboard/Pages/Purchase_Sale";
 import ShowLedger from "./Dashboard/Pages/ShowLedger";
 import { isDemoSignedIn } from "./utils/demoSession";
-import Loader from "./components/Loader";
 
 function ProtectedCompanyDirectory() {
   return isDemoSignedIn()
@@ -73,12 +72,14 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true);
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<PublicLayout />}>
-          <Route index element={<Home />} />
-          <Route path="products" element={<Store />} />
-        </Route>
+    <>
+      {showIntro && <Loader onFinish={() => setShowIntro(false)} />}
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<PublicLayout />}>
+            <Route index element={<Landing />} />
+            <Route path="products" element={<Store />} />
+          </Route>
 
           {/* Standalone pages */}
           <Route path="/login" element={<Login />} />
