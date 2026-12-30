@@ -15,9 +15,9 @@ const SPARKS = Array.from({ length: 36 }, (_, i) => ({
 
 /**
  * <Loader />                      loops until you unmount it (route / data loading)
- * <Loader onFinish={fn} />        intro: plays, bursts open, then calls fn
+ * <Intro onFinish={fn} />        intro: plays, bursts open, then calls fn
  */
-export default function Loader({ message, onFinish, minDuration = 3600 }) {
+export default function Intro({ message, onFinish, minDuration = 3600 }) {
   const [leaving, setLeaving] = useState(false);
   const finishRef = useRef(onFinish);
   const isIntro = Boolean(onFinish);
