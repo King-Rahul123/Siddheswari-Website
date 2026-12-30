@@ -25,6 +25,7 @@ import CompanyDirectory from "./Dashboard/Pages/CompanyDirectory";
 import Purchase_Sale from "./Dashboard/Pages/Purchase_Sale";
 import ShowLedger from "./Dashboard/Pages/ShowLedger";
 import { isDemoSignedIn } from "./utils/demoSession";
+import Loader from "./components/Loader";
 
 function ProtectedCompanyDirectory() {
   return isDemoSignedIn()
@@ -68,34 +69,39 @@ function DashboardLayout() {
 
 /* ---------- APP ---------- */
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
+
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<PublicLayout />}>
-          <Route index element={<Home />} />
-          <Route path="products" element={<Store />} />
-        </Route>
+    <>
+      {showIntro && <Loader onFinish={() => setShowIntro(false)} />}
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<PublicLayout />}>
+            <Route index element={<Home />} />
+            <Route path="products" element={<Store />} />
+          </Route>
 
-        {/* Standalone pages */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/articals" element={<Articals />} />
+          {/* Standalone pages */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/articals" element={<Articals />} />
 
-        {/* Dashboard */}
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="analytics" element={<Analytics />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="payment" element={<Payment />} />
-          <Route path="ledger" element={<MedicalLedger />} />
-          <Route path="ledger/:partyId" element={<ShowLedger />} />
-          <Route path="staffattendance" element={<StaffAttendance />} />
-          <Route path="registerbook" element={<RegisterBook />} />
-          <Route path="products" element={<Products />} />
-          <Route path="companies" element={<ProtectedCompanyDirectory />} />
-          <Route path="purchase-sale" element={<Purchase_Sale />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+          {/* Dashboard */}
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="analytics" element={<Analytics />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="payment" element={<Payment />} />
+            <Route path="ledger" element={<MedicalLedger />} />
+            <Route path="ledger/:partyId" element={<ShowLedger />} />
+            <Route path="staffattendance" element={<StaffAttendance />} />
+            <Route path="registerbook" element={<RegisterBook />} />
+            <Route path="products" element={<Products />} />
+            <Route path="companies" element={<ProtectedCompanyDirectory />} />
+            <Route path="purchase-sale" element={<Purchase_Sale />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </>
   );
 }
