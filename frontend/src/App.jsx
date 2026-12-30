@@ -1,17 +1,18 @@
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import Sidebar from "./components/Sidebar";
+import Loader from "./Components/IntroLoader";
+import Header from "./Components/Header";
+import Footer from "./Components/Footer";
+import Sidebar from "./Components/Sidebar";
 
-import Home from "./pages/Home";
-import Store from "./pages/Store";
-import Articals from "./pages/Articals";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
+import Landing from "./Pages/Landing";
+import Store from "./Pages/Store";
+import Articals from "./Pages/Articals";
+import Login from "./Pages/Login";
+import Register from "./Pages/Register";
 
-import Dashboard from "./pages/Dashboard";
+import Dashboard from "./Pages/Dashboard";
 import Analytics from "./Dashboard/Pages/Analytics";
 import D_Header from "./Dashboard/Components/D_Header";
 import D_Menubar from "./Dashboard/Components/D_Menubar";
@@ -68,34 +69,39 @@ function DashboardLayout() {
 
 /* ---------- APP ---------- */
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
+
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<PublicLayout />}>
-          <Route index element={<Home />} />
-          <Route path="products" element={<Store />} />
-        </Route>
+    <>
+      {showIntro && <Loader onFinish={() => setShowIntro(false)} />}
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<PublicLayout />}>
+            <Route index element={<Landing />} />
+            <Route path="products" element={<Store />} />
+          </Route>
 
-        {/* Standalone pages */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/articals" element={<Articals />} />
+          {/* Standalone pages */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/articals" element={<Articals />} />
 
-        {/* Dashboard */}
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="analytics" element={<Analytics />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="payment" element={<Payment />} />
-          <Route path="ledger" element={<MedicalLedger />} />
-          <Route path="ledger/:partyId" element={<ShowLedger />} />
-          <Route path="staffattendance" element={<StaffAttendance />} />
-          <Route path="registerbook" element={<RegisterBook />} />
-          <Route path="products" element={<Products />} />
-          <Route path="companies" element={<ProtectedCompanyDirectory />} />
-          <Route path="purchase-sale" element={<Purchase_Sale />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+          {/* Dashboard */}
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="analytics" element={<Analytics />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="payment" element={<Payment />} />
+            <Route path="ledger" element={<MedicalLedger />} />
+            <Route path="ledger/:partyId" element={<ShowLedger />} />
+            <Route path="staffattendance" element={<StaffAttendance />} />
+            <Route path="registerbook" element={<RegisterBook />} />
+            <Route path="products" element={<Products />} />
+            <Route path="companies" element={<ProtectedCompanyDirectory />} />
+            <Route path="purchase-sale" element={<Purchase_Sale />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </>
   );
 }

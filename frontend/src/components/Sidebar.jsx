@@ -3,7 +3,11 @@ import { useEffect } from "react";
 
 const Sidebar = ({ open, setOpen }) => {
     const location = useLocation();
-    const isActive = (path) => location.pathname === path ? "text-black font-bold" : "text-white";
+    
+    const isActive = (path) =>
+        location.pathname === path
+            ? "bg-teal-50 text-teal-700 font-bold"
+            : "text-slate-700 font-medium hover:bg-slate-100 hover:text-teal-700";
 
     useEffect(() => {
         const handleResize = () => {
@@ -26,9 +30,9 @@ const Sidebar = ({ open, setOpen }) => {
 
                 <nav className="px-5 py-5">
                     <ul className="flex flex-col gap-2">
-                        <Link to="/" className={`rounded-lg px-4 py-3 ${isActive("/")}`} onClick={() => setOpen(false)}>Home</Link>
-                        <Link to="/products" className={`rounded-lg px-4 py-3 ${isActive("/products")}`} onClick={() => setOpen(false)}>Products</Link>
-                        <Link to="/articals" className={`rounded-lg px-4 py-3 ${isActive("/articals")}`} onClick={() => setOpen(false)}>Companies</Link>
+                        <Link to="/" className={`rounded-lg px-4 py-3 transition-colors ${isActive("/")}`} onClick={() => setOpen(false)}>Home</Link>
+                        <Link to="/products" className={`rounded-lg px-4 py-3 transition-colors ${isActive("/products")}`} onClick={() => setOpen(false)}>Products</Link>
+                        <a href="/#companies" className={`rounded-lg px-4 py-3 transition-colors ${isActive("/articals")}`} onClick={() => setOpen(false)}>Companies</a>
                         <a href="/#about" className="rounded-lg px-4 py-3 text-slate-700" onClick={() => setOpen(false)}>About</a>
                         <a href="/#contact" className="rounded-lg px-4 py-3 text-slate-700" onClick={() => setOpen(false)}>Contact Us</a>
                         <Link to="/login" className="mt-3 rounded-lg bg-teal-700 px-4 py-3 text-center font-semibold text-white" onClick={() => setOpen(false)}>Sign in</Link>

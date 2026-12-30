@@ -1,0 +1,597 @@
+/* =========================================
+   SIDDHESWARI PHARMACEUTICAL LOADER
+========================================= */
+
+.pharma-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(
+        ellipse at 50% 40%,
+        #17645c 0%,
+        #082d2b 55%,
+        #041c1b 100%
+    );
+    font-family: "Poppins", sans-serif;
+}
+
+/* Background Grid */
+
+.pharma-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(#ffffff06 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff06 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+}
+
+/* Ambient Background Glow */
+
+.pharma-glow {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    animation: pharmaAmbient 5s ease-in-out infinite alternate;
+}
+
+.pharma-glow-one {
+    top: -100px;
+    right: -80px;
+    background: rgba(45, 212, 191, 0.15);
+}
+
+.pharma-glow-two {
+    bottom: -100px;
+    left: -80px;
+    background: rgba(251, 191, 36, 0.12);
+}
+
+@keyframes pharmaAmbient {
+    from {
+        transform: scale(1);
+        opacity: 0.5;
+    }
+
+    to {
+        transform: scale(1.3);
+        opacity: 1;
+    }
+}
+
+/* Main Content */
+
+.pharma-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+    text-align: center;
+}
+
+/* =========================================
+   BRAND
+========================================= */
+
+.pharma-brand i {
+    display: block;
+    margin-bottom: 15px;
+    font-size: 36px;
+    color: #5eead4;
+    filter: drop-shadow(0 0 15px #2dd4bf66);
+}
+
+.pharma-brand h1 {
+    margin: 0;
+    font-size: clamp(24px, 5vw, 38px);
+    font-weight: 800;
+    letter-spacing: 5px;
+    background: linear-gradient(
+        90deg,
+        #d4a437,
+        #fff1bc,
+        #eab54a
+    );
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: pharmaBrandShine 3s linear infinite;
+}
+
+.pharma-brand p {
+    margin-top: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 5px;
+    color: #a7d9d2;
+}
+
+@keyframes pharmaBrandShine {
+    to {
+        background-position: 200% center;
+    }
+}
+
+/* =========================================
+   MOLECULAR ORBITS
+========================================= */
+
+.pharma-scene {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 260px;
+    height: 260px;
+    margin: 15px auto 0;
+}
+
+.pharma-orbit {
+    position: absolute;
+    border: 1px solid rgba(94, 234, 212, 0.25);
+    border-radius: 50%;
+    animation: pharmaRotate 5s linear infinite;
+}
+
+.orbit-one {
+    width: 220px;
+    height: 220px;
+}
+
+.orbit-two {
+    width: 180px;
+    height: 180px;
+    border-color: rgba(251, 191, 36, 0.3);
+    animation-duration: 3s;
+    animation-direction: reverse;
+}
+
+.orbit-three {
+    width: 255px;
+    height: 255px;
+    border-style: dashed;
+    opacity: 0.4;
+    animation-duration: 15s;
+}
+
+.pharma-orbit span {
+    position: absolute;
+    top: 12px;
+    left: 40px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #5eead4;
+    box-shadow: 0 0 15px #5eead4;
+}
+
+.orbit-two span {
+    background: #fbbf24;
+    box-shadow: 0 0 15px #fbbf24;
+}
+
+.orbit-three span {
+    width: 5px;
+    height: 5px;
+}
+
+@keyframes pharmaRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   PREMIUM CAPSULE
+========================================= */
+
+.pharma-capsule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    animation: pharmaRotate 4s linear infinite;
+    filter: drop-shadow(0 0 25px rgba(94, 234, 212, 0.35));
+}
+
+.capsule-half {
+    position: relative;
+    width: 60px;
+    height: 68px;
+    overflow: hidden;
+    z-index: 2;
+    box-shadow:
+        inset 0 0 12px #00000022,
+        0 5px 15px #00000022;
+}
+
+/* Golden Capsule Half */
+
+.capsule-top {
+    border-radius: 35px 35px 4px 4px;
+    background: linear-gradient(
+        90deg,
+        #a66b14,
+        #eab54a 25%,
+        #fff0b5 45%,
+        #eab54a 65%,
+        #b7791f
+    );
+    animation: pharmaCapsuleTop 2s ease-in-out infinite;
+}
+
+/* Teal Capsule Half */
+
+.capsule-bottom {
+    border-radius: 4px 4px 35px 35px;
+    background: linear-gradient(
+        90deg,
+        #0f766e,
+        #2dd4bf 25%,
+        #ccfbf1 45%,
+        #14b8a6 65%,
+        #115e59
+    );
+    animation: pharmaCapsuleBottom 2s ease-in-out infinite;
+}
+
+/* Capsule Reflection */
+
+.capsule-half::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 8px;
+    height: 70%;
+    border-radius: 20px;
+    background: linear-gradient(
+        to bottom,
+        #ffffff99,
+        #ffffff11
+    );
+}
+
+@keyframes pharmaCapsuleTop {
+    0%, 20%, 80%, 100% {
+        transform: translateY(0);
+    }
+
+    40%, 60% {
+        transform: translateY(-17px);
+    }
+}
+
+@keyframes pharmaCapsuleBottom {
+    0%, 20%, 80%, 100% {
+        transform: translateY(0);
+    }
+
+    40%, 60% {
+        transform: translateY(17px);
+    }
+}
+
+/* =========================================
+   MEDICINE PARTICLES
+========================================= */
+
+.capsule-particles {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+}
+
+.capsule-particles i {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fcd34d;
+    box-shadow: 0 0 8px #fcd34d88;
+    animation: pharmaParticles 2s ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+
+.capsule-particles i:nth-child(2n) {
+    background: #5eead4;
+    box-shadow: 0 0 8px #5eead488;
+}
+
+.capsule-particles i:nth-child(3n) {
+    width: 4px;
+    height: 4px;
+    background: #ffffff;
+}
+
+@keyframes pharmaParticles {
+    0%, 20%, 80%, 100% {
+        transform: translate(0, 0) scale(0);
+        opacity: 0;
+    }
+
+    40%, 60% {
+        transform: translate(var(--x), var(--y)) scale(1);
+        opacity: 1;
+    }
+}
+
+/* =========================================
+   FLOATING MEDICAL SYMBOLS
+========================================= */
+
+.medical-cross {
+    position: absolute;
+    font-size: 25px;
+    font-weight: 300;
+    color: #5eead4;
+    text-shadow: 0 0 12px #5eead466;
+    animation: pharmaCrossFloat 3s ease-in-out infinite;
+}
+
+.cross-one {
+    top: 20px;
+    right: 5px;
+}
+
+.cross-two {
+    bottom: 25px;
+    left: 5px;
+    animation-delay: 0.8s;
+}
+
+.cross-three {
+    top: 65px;
+    left: 10px;
+    font-size: 16px;
+    color: #fbbf24;
+    animation-delay: 1.5s;
+}
+
+.cross-four {
+    bottom: 35px;
+    right: 15px;
+    font-size: 18px;
+    animation-delay: 2s;
+}
+
+@keyframes pharmaCrossFloat {
+    0%, 100% {
+        opacity: 0.2;
+        transform: translateY(0);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateY(-10px);
+    }
+}
+
+/* =========================================
+   ECG HEARTBEAT
+========================================= */
+
+.pharma-heartbeat {
+    width: 250px;
+    margin: 0 auto;
+}
+
+.pharma-heartbeat svg {
+    width: 100%;
+    overflow: visible;
+}
+
+.heartbeat-track,
+.heartbeat-line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.heartbeat-track {
+    stroke: rgba(255, 255, 255, 0.1);
+}
+
+.heartbeat-line {
+    stroke: #5eead4;
+    stroke-dasharray: 90 400;
+    filter: drop-shadow(0 0 5px #2dd4bf);
+    animation: pharmaHeartbeat 2s linear infinite;
+}
+
+@keyframes pharmaHeartbeat {
+    from {
+        stroke-dashoffset: 400;
+    }
+
+    to {
+        stroke-dashoffset: -90;
+    }
+}
+
+/* =========================================
+   LOADING MESSAGE
+========================================= */
+
+.pharma-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: #d1fae5;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.pharma-dots {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.pharma-dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fcd34d;
+    animation: pharmaDot 1.4s infinite;
+}
+
+.pharma-dots i:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.pharma-dots i:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes pharmaDot {
+    0%, 60%, 100% {
+        opacity: 0.3;
+        transform: translateY(0);
+    }
+
+    30% {
+        opacity: 1;
+        transform: translateY(-5px);
+    }
+}
+
+/* =========================================
+   ANIMATED PROGRESS BAR
+========================================= */
+
+.pharma-progress {
+    width: 220px;
+    height: 4px;
+    margin: 20px auto;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.pharma-progress div {
+    width: 45%;
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #2dd4bf,
+        #fcd34d,
+        transparent
+    );
+    animation: pharmaProgress 1.6s ease-in-out infinite;
+}
+
+@keyframes pharmaProgress {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(240%);
+    }
+}
+
+/* Brand Tagline */
+
+.pharma-tagline {
+    color: #86b8b1;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.pharma-tagline span {
+    color: #fbbf24;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 480px), (max-height: 600px) {
+    .pharma-brand h1 {
+        font-size: 24px;
+        letter-spacing: 3px;
+    }
+
+    .pharma-brand p {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .pharma-scene {
+        margin-top: 0;
+        height: 220px;
+        transform: scale(0.8);
+    }
+
+    .pharma-message {
+        font-size: 12px;
+    }
+
+    .pharma-tagline {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .pharma-progress {
+        width: 180px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .pharma-loader *,
+    .pharma-loader *::before,
+    .pharma-loader *::after {
+        animation: none !important;
+    }
+}
+
+.pharma-loader {
+    width: 100%;
+    height: 100dvh;
+    box-sizing: border-box;
+}
+
+.pharma-content {
+    box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+    .pharma-scene {
+        width: 260px;
+        height: 220px;
+        transform: scale(0.8);
+    }
+
+    .pharma-heartbeat {
+        width: min(220px, 100%);
+    }
+
+    .pharma-brand h1 {
+        font-size: clamp(18px, 6vw, 24px);
+        letter-spacing: 3px;
+    }
+
+    .pharma-message {
+        flex-wrap: wrap;
+        text-align: center;
+    }
+}

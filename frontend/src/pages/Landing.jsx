@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import HelpAssistant from "../Components/Assistant.jsx";
+import Loader from "../Components/Loader.jsx";
 import {
     COMPANY_DIRECTORY_UPDATED_EVENT,
     readCompanyDirectory,
@@ -34,7 +36,7 @@ function FirmCard({ firm, isActive, onSelect }) {
             type="button"
             onClick={() => {
                 onSelect(firm.id);
-                document.getElementById("partner-companies")?.scrollIntoView({ behavior: "smooth" });
+                document.getElementById("companies")?.scrollIntoView({ behavior: "smooth" });
             }}
             className={`group rounded-2xl border p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg ${isActive ? "border-teal-700 bg-teal-50 ring-2 ring-teal-700/10" : "border-slate-200 bg-white hover:border-teal-300"}`}
             aria-label={`View ${firm.companies.length} partner companies for ${firm.name}`}
@@ -85,22 +87,7 @@ function ServiceLabel({ icon, title }) {
     );
 }
 
-function PageLoader() {
-    return (
-        <div className="fixed inset-0 z-[100] grid place-items-center bg-[radial-gradient(circle_at_78%_18%,rgba(45,212,191,0.18),transparent_28%),linear-gradient(135deg,#082f2b_0%,#115e59_58%,#0f766e_100%)] px-4 text-white" role="status" aria-live="polite">
-            <div className="text-center">
-                <div className="relative mx-auto grid h-20 w-20 place-items-center">
-                    <span className="absolute inset-0 animate-spin rounded-full border-4 border-white/20 border-t-amber-300 motion-reduce:animate-none"></span>
-                    <i className="fas fa-capsules text-2xl text-amber-200" aria-hidden="true"></i>
-                </div>
-                <p className="mt-5 text-lg font-bold tracking-wide">Siddheswari Distributors</p>
-                <p className="mt-1 text-sm text-teal-50/75">Loading your experience...</p>
-            </div>
-        </div>
-    );
-}
-
-export default function Home() {
+export default function Lannding() {
     const [sent, setSent] = useState(false);
     const [isPageLoading, setIsPageLoading] = useState(true);
     const [companyDirectory, setCompanyDirectory] = useState(readCompanyDirectory);
@@ -144,7 +131,7 @@ export default function Home() {
             });
             revealTimer = window.setTimeout(
                 () => setIsPageLoading(false),
-                Math.max(0, 350 - (Date.now() - startedAt)),
+                Math.max(0, 2000 - (Date.now() - startedAt)),
             );
         };
 
@@ -168,7 +155,37 @@ export default function Home() {
         };
     }, []);
 
+    // Scroll to section after page loading
+    useEffect(() => {
+        if (isPageLoading) return;
+
+        const scrollToHash = () => {
+            const id = window.location.hash.slice(1);
+
+            if (id) {
+                document.getElementById(id)?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                });
+            }
+        };
+
+        scrollToHash();
+
+        window.addEventListener("hashchange", scrollToHash);
+
+        return () => {
+            window.removeEventListener("hashchange", scrollToHash);
+        };
+    }, [isPageLoading]);
+
+    const totalCompanies = companyDirectory.reduce(
+        (total, firm) => total + firm.companies.length,
+        0
+    );
+
     const selectedFirm = companyDirectory.find((firm) => firm.id === selectedFirmId) || companyDirectory[0];
+    
     const visibleCompanies = useMemo(() => (
         selectedFirm?.companies.filter((company) => company.name.toLowerCase().includes(companySearch.trim().toLowerCase())) || []
     ), [companySearch, selectedFirm]);
@@ -184,7 +201,10 @@ export default function Home() {
     
     return (
         <>
-        {isPageLoading && <PageLoader />}
+        {isPageLoading && (
+            <Loader message="Loading your experience" />
+        )}
+
         <main ref={pageContentRef} aria-busy={isPageLoading} aria-hidden={isPageLoading} className="w-full overflow-hidden bg-[#f7f9f8]">
             <section className="relative isolate">
                 <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(45,212,191,0.22),transparent_28%),radial-gradient(circle_at_12%_85%,rgba(245,158,11,0.12),transparent_24%),linear-gradient(135deg,#082f2b_0%,#115e59_58%,#0f766e_100%)]"></div>
@@ -206,9 +226,10 @@ export default function Home() {
                             <a href="#contact" className="rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-teal-950 shadow-[0_14px_35px_rgba(252,211,77,.18)] hover:bg-amber-200">Request a call</a>
                             <LinkOrAnchor />
                         </div>
-                        <div className="mt-10 grid grid-cols-3 gap-3 border-t border-white/15 pt-5">
-                            <Metric value="27+" label="Years of experience" />
-                            <Metric value="3" label="Trusted firms" />
+                        <div className="mt-10 grid grid-cols-4 gap-3 border-t border-white/15 pt-5">
+                            <Metric value="50+" label="Years of experience" />
+                            <Metric value={companyDirectory.length} label="Trusted firms" />
+                            <Metric value={totalCompanies} label="Number of Companies" />
                             <Metric value="100%" label="Customer focus" />
                         </div>
                     </div>
@@ -319,7 +340,7 @@ export default function Home() {
                 </div>
             </section>
 
-            <section id="partner-companies" className="scroll-mt-20 bg-[#f7f9f8] px-5 py-16 lg:px-8">
+            <section id="companies" className="scroll-mt-20 bg-[#f7f9f8] px-5 py-16 lg:px-8">
                 <div className="mx-auto max-w-7xl">
                     <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
                         <div>
@@ -402,6 +423,8 @@ export default function Home() {
                 </div>
             </section>
         </main>
+
+        {!isPageLoading && <HelpAssistant />}
         </>
     );
 }
