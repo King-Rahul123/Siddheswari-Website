@@ -1,17 +1,18 @@
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import Sidebar from "./components/Sidebar";
+import Intro from "./Components/IntroLoader";
+import Header from "./Components/Header";
+import Footer from "./Components/Footer";
+import Sidebar from "./Components/Sidebar";
 
-import Home from "./pages/Home";
-import Store from "./pages/Store";
-import Articals from "./pages/Articals";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
+import Landing from "./Pages/Landing";
+import Store from "./Pages/Store";
+import Articals from "./Pages/Articals";
+import Login from "./Pages/Login";
+import Register from "./Pages/Register";
 
-import Dashboard from "./pages/Dashboard";
+import Dashboard from "./Pages/Dashboard";
 import Analytics from "./Dashboard/Pages/Analytics";
 import D_Header from "./Dashboard/Components/D_Header";
 import D_Menubar from "./Dashboard/Components/D_Menubar";
@@ -25,7 +26,6 @@ import CompanyDirectory from "./Dashboard/Pages/CompanyDirectory";
 import Purchase_Sale from "./Dashboard/Pages/Purchase_Sale";
 import ShowLedger from "./Dashboard/Pages/ShowLedger";
 import { isDemoSignedIn } from "./utils/demoSession";
-import Loader from "./components/Loader";
 
 function ProtectedCompanyDirectory() {
   return isDemoSignedIn()
@@ -77,7 +77,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<PublicLayout />}>
-            <Route index element={<Home />} />
+            <Route index element={<Landing />} />
             <Route path="products" element={<Store />} />
           </Route>
 
