@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from "rea
 import { useState } from "react";
 
 import Intro from "./Components/IntroLoader";
+// import Loader from "./Components/Loader";
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
 import Sidebar from "./Components/Sidebar";
@@ -69,39 +70,45 @@ function DashboardLayout() {
 
 /* ---------- APP ---------- */
 export default function App() {
-  const [showIntro, setShowIntro] = useState(true);
+    const [showIntro, setShowIntro] = useState(true);
 
-  return (
-    <>
-      {showIntro && <Loader onFinish={() => setShowIntro(false)} />}
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<PublicLayout />}>
-            <Route index element={<Landing />} />
-            <Route path="products" element={<Store />} />
-          </Route>
+    return (
+        <>
+            {showIntro && (
+                <Intro
+                    onFinish={() => setShowIntro(false)}
+                    minDuration={3600}
+                />
+            )}
 
-          {/* Standalone pages */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/articals" element={<Articals />} />
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/" element={<PublicLayout />}>
+                        <Route index element={<Landing />} />
+                        <Route path="products" element={<Store />} />
+                    </Route>
 
-          {/* Dashboard */}
-          <Route path="/dashboard" element={<DashboardLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="analytics" element={<Analytics />} />
-            <Route path="profile" element={<Profile />} />
-            <Route path="payment" element={<Payment />} />
-            <Route path="ledger" element={<MedicalLedger />} />
-            <Route path="ledger/:partyId" element={<ShowLedger />} />
-            <Route path="staffattendance" element={<StaffAttendance />} />
-            <Route path="registerbook" element={<RegisterBook />} />
-            <Route path="products" element={<Products />} />
-            <Route path="companies" element={<ProtectedCompanyDirectory />} />
-            <Route path="purchase-sale" element={<Purchase_Sale />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </>
-  );
+                    {/* Standalone pages */}
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/articals" element={<Articals />} />
+
+                    {/* Dashboard */}
+                    <Route path="/dashboard" element={<DashboardLayout />}>
+                        <Route index element={<Dashboard />} />
+                        <Route path="analytics" element={<Analytics />} />
+                        <Route path="profile" element={<Profile />} />
+                        <Route path="payment" element={<Payment />} />
+                        <Route path="ledger" element={<MedicalLedger />} />
+                        <Route path="ledger/:partyId" element={<ShowLedger />} />
+                        <Route path="staffattendance" element={<StaffAttendance />} />
+                        <Route path="registerbook" element={<RegisterBook />} />
+                        <Route path="products" element={<Products />} />
+                        <Route path="companies" element={<ProtectedCompanyDirectory />} />
+                        <Route path="purchase-sale" element={<Purchase_Sale />} />
+                    </Route>
+                </Routes>
+            </BrowserRouter>
+        </>
+    );
 }
