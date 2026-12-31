@@ -87,7 +87,7 @@ function ServiceLabel({ icon, title }) {
     );
 }
 
-export default function Lannding() {
+export default function Landing() {
     const [sent, setSent] = useState(false);
     const [isPageLoading, setIsPageLoading] = useState(true);
     const [companyDirectory, setCompanyDirectory] = useState(readCompanyDirectory);
