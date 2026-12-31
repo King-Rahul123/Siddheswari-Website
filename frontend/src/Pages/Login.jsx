@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion as Motion } from "framer-motion";
-import ChangePassword from "../components/ChangePassword";
+import ChangePassword from "../Components/ChangePassword";
 import { DEMO_SESSION_KEY } from "../utils/demoSession";
 
 export default function Login() {
