@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
     COMPANY_DIRECTORY_UPDATED_EVENT,
+    MAX_DIRECTORY_LOGO_SIZE,
     readCompanyDirectory,
     saveCompanyDirectory,
 } from "../../data/companyDirectory";
-
-const MAX_LOGO_SIZE = 200 * 1024;
+import AddFirmPopup from "../Popup/AddFirmPopup";
 
 function getInitials(name) {
     return name
@@ -36,6 +36,8 @@ export default function CompanyDirectory() {
     const [logoFile, setLogoFile] = useState(null);
     const [status, setStatus] = useState("");
     const [error, setError] = useState("");
+    const [showAddFirmPopup, setShowAddFirmPopup] = useState(false);
+    const [editingFirm, setEditingFirm] = useState(null);
     const fileInputRef = useRef(null);
 
     useEffect(() => {
@@ -70,6 +72,49 @@ export default function CompanyDirectory() {
         return true;
     };
 
+    const handleSaveFirm = (firmDetails) => {
+        const normalizedName = String(firmDetails.name || "").trim();
+        if (directory.some((firm) => (
+            firm.id !== editingFirm?.id &&
+            firm.name.toLowerCase() === normalizedName.toLowerCase()
+        ))) {
+            return "A firm with that name is already in the directory.";
+        }
+
+        if (editingFirm) {
+            const updatedFirm = {
+                ...editingFirm,
+                ...firmDetails,
+                id: editingFirm.id,
+                name: normalizedName,
+                logo: firmDetails.logo || editingFirm.logo || "",
+                companies: editingFirm.companies,
+            };
+            const nextDirectory = directory.map((firm) => (
+                firm.id === editingFirm.id ? updatedFirm : firm
+            ));
+            if (!updateDirectory(nextDirectory, `${normalizedName} details updated.`)) {
+                return "Firm details could not be saved. Check browser storage and try again.";
+            }
+            return "";
+        }
+
+        const newFirm = {
+            ...firmDetails,
+            id: `firm-${Date.now().toString(36)}`,
+            name: normalizedName,
+            logo: firmDetails.logo || "",
+            companies: [],
+        };
+        const nextDirectory = [...directory, newFirm];
+        if (!updateDirectory(nextDirectory, `${normalizedName} added to the directory.`)) {
+            return "The firm could not be saved. Check browser storage and try again.";
+        }
+
+        setSelectedFirmId(newFirm.id);
+        return "";
+    };
+
     const readLogoFile = (file, onRead) => {
         if (!file) {
             setError("Choose a company logo image first.");
@@ -79,7 +124,7 @@ export default function CompanyDirectory() {
             setError("The company logo must be an image file.");
             return;
         }
-        if (file.size > MAX_LOGO_SIZE) {
+        if (file.size > MAX_DIRECTORY_LOGO_SIZE) {
             setError("Choose a logo smaller than 200 KB so it can be saved in this browser preview.");
             return;
         }
@@ -160,16 +205,42 @@ export default function CompanyDirectory() {
         <main className="mx-auto mt-6 max-w-7xl pb-20 md:mt-10">
             <header className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">Admin tools</p>
-                <h1 className="mt-2 flex items-center gap-3 text-2xl font-bold text-slate-900 md:text-3xl">
-                    <i className="fas fa-building text-teal-700"></i>Company Directory
-                </h1>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                    Add pharmaceutical companies and their logos under the correct firm. The public homepage updates from this directory.
-                </p>
+                <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <h1 className="flex items-center gap-3 text-2xl font-bold text-slate-900 md:text-3xl">
+                            <i className="fas fa-building text-teal-700" aria-hidden="true"></i>Company Directory
+                        </h1>
+                        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+                            Add pharmaceutical companies and their logos under the correct firm. The public homepage updates from this directory.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setEditingFirm(null);
+                            setShowAddFirmPopup(true);
+                        }}
+                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-900 focus:outline-none focus:ring-4 focus:ring-teal-200"
+                    >
+                        <i className="fas fa-plus" aria-hidden="true"></i>
+                        Add firm
+                    </button>
+                </div>
                 <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
                     Preview mode: directory data and uploaded logos are saved in this browser only.
                 </p>
             </header>
+
+            {showAddFirmPopup && (
+                <AddFirmPopup
+                    firm={editingFirm}
+                    onClose={() => {
+                        setShowAddFirmPopup(false);
+                        setEditingFirm(null);
+                    }}
+                    onSave={handleSaveFirm}
+                />
+            )}
 
             {status && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-800">{status}</p>}
             {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800">{error}</p>}
@@ -220,7 +291,21 @@ export default function CompanyDirectory() {
                             <h2 className="text-lg font-bold text-slate-900">{selectedFirm.name}</h2>
                             <p className="mt-1 text-sm text-slate-500">Companies and their uploaded logo marks</p>
                         </div>
-                        <span className="rounded-full bg-teal-50 px-3 py-1 text-sm font-bold text-teal-800">{selectedFirm.companies.length}</span>
+                        <div className="flex items-center gap-2">
+                            <span className="rounded-full bg-teal-50 px-3 py-1 text-sm font-bold text-teal-800">{selectedFirm.companies.length}</span>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setEditingFirm(selectedFirm);
+                                    setShowAddFirmPopup(true);
+                                    setError("");
+                                }}
+                                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-100"
+                            >
+                                <i className="fas fa-pen" aria-hidden="true"></i>
+                                Edit firm
+                            </button>
+                        </div>
                     </div>
 
                     {selectedFirm.companies.length === 0 ? (

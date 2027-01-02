@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Intro from "./Components/IntroLoader";
+import Loader from "./Components/Loader";
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
 import Sidebar from "./Components/Sidebar";
@@ -19,12 +20,13 @@ import D_Menubar from "./Dashboard/Components/D_Menubar";
 import Profile from "./Dashboard/Pages/Profile";
 import Payment from "./Dashboard/Pages/Payment";
 import MedicalLedger from "./Dashboard/Pages/Ledger";
-import StaffAttendance from "./Dashboard/Pages/StaffAttendance";
 import RegisterBook from "./Dashboard/Pages/RegisterBook";
 import Products from "./Dashboard/Pages/Products";
 import CompanyDirectory from "./Dashboard/Pages/CompanyDirectory";
 import Purchase_Sale from "./Dashboard/Pages/Purchase_Sale";
+import Sales from "./Dashboard/Pages/Sales";
 import ShowLedger from "./Dashboard/Pages/ShowLedger";
+import Staff from "./Dashboard/Pages/Staff";
 import { isDemoSignedIn } from "./utils/demoSession";
 
 function ProtectedCompanyDirectory() {
@@ -51,11 +53,23 @@ function PublicLayout() {
 function DashboardLayout() {
   const location = useLocation();
   const [mobileMenubarOpen, setMobileMenubarOpen] = useState(false);
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+
+  useEffect(() => {
+    const loadingTimer = window.setTimeout(() => {
+      setDashboardLoading(false);
+    }, 1400);
+
+    return () => window.clearTimeout(loadingTimer);
+  }, []);
 
   const showHeader = ["/dashboard", "/dashboard/analytics", "/dashboard/profile"].includes(location.pathname);
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_85%_10%,rgba(20,184,166,0.10),transparent_28rem),linear-gradient(135deg,#f8fafc_0%,#eef7f4_100%)]">
+      {dashboardLoading && (
+        <Loader message="Loading your dashboard" />
+      )}
       <D_Menubar mobileMenubarOpen={mobileMenubarOpen} setMobileMenubarOpen={setMobileMenubarOpen} />
       <div className="min-h-screen md:ml-72">
         {showHeader && <D_Header setMobileMenubarOpen={setMobileMenubarOpen} />}
@@ -69,7 +83,10 @@ function DashboardLayout() {
 
 /* ---------- APP ---------- */
 export default function App() {
-    const [showIntro, setShowIntro] = useState(true);
+    const [showIntro, setShowIntro] = useState(() => {
+        const path = window.location.pathname;
+        return path !== "/dashboard" && !path.startsWith("/dashboard/");
+    });
 
     return (
         <>
@@ -100,10 +117,11 @@ export default function App() {
                         <Route path="payment" element={<Payment />} />
                         <Route path="ledger" element={<MedicalLedger />} />
                         <Route path="ledger/:partyId" element={<ShowLedger />} />
-                        <Route path="staffattendance" element={<StaffAttendance />} />
+                        <Route path="staff" element={<Staff />} />
                         <Route path="registerbook" element={<RegisterBook />} />
                         <Route path="products" element={<Products />} />
                         <Route path="companies" element={<ProtectedCompanyDirectory />} />
+                        <Route path="sale" element={<Sales />} />
                         <Route path="purchase-sale" element={<Purchase_Sale />} />
                     </Route>
                 </Routes>

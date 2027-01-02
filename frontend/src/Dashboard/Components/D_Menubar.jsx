@@ -1,213 +1,583 @@
-import { useEffect, useMemo, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { DEMO_CART_KEY, DEMO_SESSION_KEY } from "../../utils/demoSession";
 
-const desktopLink =
-  "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+    DEMO_CART_KEY,
+    DEMO_SESSION_KEY,
+} from "../../utils/demoSession";
 
-const desktopActive =
-  "bg-white text-blue-900 font-semibold shadow-md";
+/* =========================================
+   SIDEBAR MENU CONFIGURATION
+========================================= */
 
-const desktopInactive =
-  "text-white hover:bg-white/20";
-
-const bottomBarRoutes = [
-  "/dashboard/ledger",
-  "/dashboard/purchase-sale",
-  "/dashboard/payment",
-  "/dashboard/staffattendance",
-  "/dashboard/registerbook",
-  "/dashboard/products",
+const menuItems = [
+    {
+        label: "Dashboard",
+        icon: "fas fa-home",
+        path: "/dashboard",
+    },
+    {
+        id: "master",
+        label: "Master",
+        icon: "fas fa-database",
+        children: [
+            {
+                label: "Ledger",
+                icon: "fas fa-book",
+                path: "/dashboard/ledger",
+            },
+            {
+                label: "Product",
+                icon: "fas fa-box",
+                path: "/dashboard/products",
+            },
+            {
+                label: "Company",
+                icon: "fas fa-building",
+                path: "/dashboard/companies",
+            },
+        ],
+    },
+    {
+        id: "transaction",
+        label: "Transaction",
+        icon: "fas fa-exchange-alt",
+        children: [
+            {
+                label: "Sale",
+                icon: "fas fa-file-invoice",
+                path: "/dashboard/sale",
+            },
+            {
+                label: "Purchase",
+                icon: "fas fa-shopping-cart",
+                path: "/dashboard/purchase-sale?tab=purchase",
+            },
+            {
+                label: "Receipt",
+                icon: "fas fa-receipt",
+                path: "/dashboard/payment",
+            },
+        ],
+    },
+    {
+        id: "accounts",
+        label: "Accounts",
+        icon: "fas fa-wallet",
+        children: [
+            {
+                label: "Cash Book",
+                icon: "fas fa-money-bill-wave",
+            },
+            {
+                label: "GST",
+                icon: "fas fa-percent",
+            },
+            {
+                label: "UPI Entry",
+                icon: "fas fa-mobile-alt",
+            },
+            {
+                label: "Cheque Entry",
+                icon: "fas fa-money-check",
+            },
+            {
+                label: "Expenses",
+                icon: "fas fa-file-invoice-dollar",
+            },
+        ],
+    },
+    {
+        label: "Staff Management",
+        icon: "fas fa-user-tie",
+        path: "/dashboard/staff",
+    },
+    {
+        label: "Reports & Analytics",
+        icon: "fas fa-chart-bar",
+        path: "/dashboard/analytics",
+    },
+    {
+        label: "Settings",
+        icon: "fas fa-cog",
+        path: "/dashboard/profile",
+    },
 ];
 
-// Style for dropdown button when expanded (different from active link)
-const desktopExpanded = "bg-white/10 text-white font-medium";
+/* =========================================
+   COMMON STYLES
+========================================= */
 
-export default function D_Menubar({ mobileMenubarOpen, setMobileMenubarOpen }) {
+const linkBase =
+    "flex items-center gap-3 w-full px-3 py-3 rounded-lg text-sm transition-all duration-200";
+
+const activeStyle =
+    "bg-teal-600 text-white font-semibold shadow-md";
+
+const inactiveStyle =
+    "text-slate-300 hover:bg-white/10 hover:text-white";
+
+const childBase =
+    "flex items-center gap-3 px-3 py-2.5 rounded-md text-[13px] transition-all duration-200";
+
+/* =========================================
+   MAIN COMPONENT
+========================================= */
+
+export default function D_Menubar({
+    mobileMenubarOpen,
+    setMobileMenubarOpen,
+}) {
     const location = useLocation();
     const navigate = useNavigate();
-    const currentTab = new URLSearchParams(location.search).get("tab");
-    const activeRegisterTab = currentTab === "staff" ? "staff" : "shop";
-    const activePurchaseTab = currentTab === "sell" ? "sell" : "purchase";
-    const showBottomBar = bottomBarRoutes.includes(location.pathname);
 
-    const isLedgerBookChildActive = useMemo(() => [
-        "/dashboard/ledger",
-    ].includes(location.pathname), [location.pathname]);
+    const [menuOverride, setMenuOverride] = useState(null);
 
-    const isPurchaseAndSalesBookChildActive = useMemo(
-        () => location.pathname === "/dashboard/purchase-sale",
-        [location.pathname],
-    );
+    /* ---------- ACTIVE ROUTE ---------- */
 
-    // Derive the open menu from the current route instead of using setState in an effect
-    const derivedOpenMenu = useMemo(() => {
-        if (isLedgerBookChildActive) return "ledger";
-        if (isPurchaseAndSalesBookChildActive) return "purchase";
-        return null;
-    }, [isLedgerBookChildActive, isPurchaseAndSalesBookChildActive]);
+    const isActivePath = (path) => {
+        if (!path) return false;
+
+        const [pathname, search] = path.split("?");
+
+        if (
+            pathname === "/dashboard/ledger" &&
+            location.pathname.startsWith("/dashboard/ledger/")
+        ) {
+            return search === "tab=party";
+        }
+
+        if (location.pathname !== pathname) {
+            return false;
+        }
+
+        if (!search) return true;
+
+        const targetTab = new URLSearchParams(search).get("tab");
+
+        let currentTab = new URLSearchParams(
+            location.search
+        ).get("tab");
+
+        if (!currentTab) {
+            const defaultTabs = {
+                "/dashboard/registerbook": "shop",
+                "/dashboard/purchase-sale": "purchase",
+                "/dashboard/ledger": "party",
+            };
+
+            currentTab = defaultTabs[pathname];
+        }
+
+        return targetTab === currentTab;
+    };
+
+    /* ---------- AUTOMATIC MENU EXPANSION ---------- */
+
+    const activeParent = menuItems.find((menu) =>
+        menu.children?.some((child) =>
+            isActivePath(child.path)
+        )
+    )?.id;
+
+    const routeKey = location.pathname + location.search;
+
+    const openMenu =
+        menuOverride?.route === routeKey
+            ? menuOverride.id
+            : activeParent || null;
+
+    const toggleMenu = (id) => {
+        setMenuOverride({
+            route: routeKey,
+            id: openMenu === id ? null : id,
+        });
+    };
+
+    /* ---------- CLOSE MOBILE MENU ---------- */
+
+    useEffect(() => {
+        setMobileMenubarOpen(false);
+    }, [
+        location.pathname,
+        location.search,
+        setMobileMenubarOpen,
+    ]);
+
+    useEffect(() => {
+        if (!mobileMenubarOpen) return;
+
+        const handleEscape = (event) => {
+            if (event.key === "Escape") {
+                setMobileMenubarOpen(false);
+            }
+        };
+
+        window.addEventListener("keydown", handleEscape);
+
+        return () => {
+            window.removeEventListener("keydown", handleEscape);
+        };
+    }, [mobileMenubarOpen, setMobileMenubarOpen]);
+
+    /* ---------- LOGOUT ---------- */
 
     const handleLogout = () => {
         sessionStorage.removeItem(DEMO_SESSION_KEY);
         sessionStorage.removeItem(DEMO_CART_KEY);
+
+        setMobileMenubarOpen(false);
         navigate("/login");
     };
 
-    const [openMenu, setOpenMenu] = useState(derivedOpenMenu);
+    /* =========================================
+       SHARED SIDEBAR CONTENT
+    ========================================= */
 
-    // Sync openMenu when route changes
-    useEffect(() => {
-        setOpenMenu(derivedOpenMenu);
-    }, [derivedOpenMenu]);
-    
-    useEffect(() => {
-        setMobileMenubarOpen(false);
-    }, [location.pathname, setMobileMenubarOpen]);
+    const renderSidebar = (isMobile = false) => (
+        <>
+            {/* BRAND HEADER */}
+
+            <div className="px-5 py-5 border-b border-white/10">
+                <div className="flex items-center gap-3">
+                    <div className="grid h-11 w-11 shrink-0 place-items-center text-white shadow-lg">
+                        {/* <i className="fas fa-clinic-medical text-lg"></i> */}
+                        <img src="/assets/Maa Kali.png" alt="" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                        <h2 className="text-sm font-bold text-white">
+                            Siddheswari
+                        </h2>
+
+                        <p className="text-[11px] text-slate-400">
+                            Distributor Management
+                        </p>
+                    </div>
+
+                    {isMobile && (
+                        <button
+                            type="button"
+                            aria-label="Close menu"
+                            onClick={() =>
+                                setMobileMenubarOpen(false)
+                            }
+                            className="h-8 w-8 rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+                        >
+                            <i className="fas fa-times"></i>
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {/* NAVIGATION */}
+
+            <nav className="flex-1 overflow-y-auto overscroll-contain no-scrollbar px-3 py-4">
+                <p className="px-3 mb-3 text-[10px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
+                    Main Menu
+                </p>
+
+                <div className="space-y-1.5">
+                    {menuItems.map((menu) => {
+                        /* SINGLE LINK */
+
+                        if (!menu.children) {
+                            const active = isActivePath(menu.path);
+
+                            return (
+                                <Link
+                                    key={menu.label}
+                                    to={menu.path}
+                                    aria-current={
+                                        active ? "page" : undefined
+                                    }
+                                    onClick={() =>
+                                        setMobileMenubarOpen(false)
+                                    }
+                                    className={`${linkBase} ${
+                                        active
+                                            ? activeStyle
+                                            : inactiveStyle
+                                    }`}
+                                >
+                                    <i
+                                        className={`${menu.icon} w-5 text-center`}
+                                    ></i>
+
+                                    <span>{menu.label}</span>
+                                </Link>
+                            );
+                        }
+
+                        /* DROPDOWN MENU */
+
+                        const expanded = openMenu === menu.id;
+
+                        const parentActive = menu.children.some(
+                            (child) => isActivePath(child.path)
+                        );
+
+                        return (
+                            <div key={menu.id}>
+                                <button
+                                    type="button"
+                                    aria-expanded={expanded}
+                                    onClick={() =>
+                                        toggleMenu(menu.id)
+                                    }
+                                    className={`${linkBase} justify-between ${
+                                        parentActive
+                                            ? "bg-teal-500/10 text-teal-300 font-semibold"
+                                            : expanded
+                                            ? "bg-white/10 text-white"
+                                            : inactiveStyle
+                                    }`}
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <i
+                                            className={`${menu.icon} w-5 text-center`}
+                                        ></i>
+
+                                        <span className="text-left">
+                                            {menu.label}
+                                        </span>
+                                    </div>
+
+                                    <i
+                                        className={`fas fa-chevron-down text-[10px] transition-transform duration-300 ${
+                                            expanded
+                                                ? "rotate-180"
+                                                : ""
+                                        }`}
+                                    ></i>
+                                </button>
+
+                                {/* SUBMENU */}
+
+                                <div
+                                    className={`grid transition-all duration-300 ${
+                                        expanded
+                                            ? "grid-rows-[1fr] opacity-100"
+                                            : "grid-rows-[0fr] opacity-0"
+                                    }`}
+                                    inert={!expanded}
+                                >
+                                    <div className="overflow-hidden">
+                                        <div className="ml-5 pl-3 mt-1.5 mb-2 space-y-1 border-l border-slate-700">
+                                            {menu.children.map(
+                                                (child) => {
+                                                    const active =
+                                                        isActivePath(
+                                                            child.path
+                                                        );
+
+                                                    /* FUTURE MODULE */
+
+                                                    if (!child.path) {
+                                                        return (
+                                                            <div
+                                                                key={
+                                                                    child.label
+                                                                }
+                                                                title="Coming Soon"
+                                                                className={`${childBase} text-slate-500 cursor-not-allowed`}
+                                                            >
+                                                                <i
+                                                                    className={`${child.icon} w-4 text-center text-xs`}
+                                                                ></i>
+
+                                                                <span className="flex-1">
+                                                                    {
+                                                                        child.label
+                                                                    }
+                                                                </span>
+
+                                                                <i className="fas fa-lock text-[9px]"></i>
+                                                            </div>
+                                                        );
+                                                    }
+
+                                                    /* AVAILABLE MODULE */
+
+                                                    return (
+                                                        <Link
+                                                            key={
+                                                                child.label
+                                                            }
+                                                            to={
+                                                                child.path
+                                                            }
+                                                            aria-current={
+                                                                active
+                                                                    ? "page"
+                                                                    : undefined
+                                                            }
+                                                            onClick={() =>
+                                                                setMobileMenubarOpen(
+                                                                    false
+                                                                )
+                                                            }
+                                                            className={`${childBase} ${
+                                                                active
+                                                                    ? activeStyle
+                                                                    : inactiveStyle
+                                                            }`}
+                                                        >
+                                                            <i
+                                                                className={`${child.icon} w-4 text-center text-xs`}
+                                                            ></i>
+
+                                                            <span>
+                                                                {
+                                                                    child.label
+                                                                }
+                                                            </span>
+                                                        </Link>
+                                                    );
+                                                }
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </nav>
+
+            {/* LOGOUT FOOTER */}
+
+            <div className="px-4 py-4 border-t border-white/10">
+                <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-red-400 bg-red-500/10 hover:bg-red-600 hover:text-white transition-all duration-200"
+                >
+                    <i className="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+
+                <p className="mt-3 text-center text-[10px] text-slate-500">
+                    Siddheswari Management System
+                </p>
+            </div>
+        </>
+    );
+
+    /* =========================================
+       MOBILE BOTTOM NAVIGATION
+    ========================================= */
+
+    const bottomMenu = [
+        {
+            label: "Home",
+            icon: "fas fa-home",
+            path: "/dashboard",
+        },
+        {
+            label: "Sales",
+            icon: "fas fa-file-invoice",
+            path: "/dashboard/sale",
+        },
+        {
+            label: "Products",
+            icon: "fas fa-box",
+            path: "/dashboard/products",
+        },
+        {
+            label: "Accounts",
+            icon: "fas fa-wallet",
+            path: "/dashboard/ledger",
+        },
+    ];
+
+    /* =========================================
+       RETURN
+    ========================================= */
 
     return (
         <>
-            {/* Desktop View */}
-            <aside className="hidden fixed top-0 left-0 h-screen w-72 bg-slate-950 text-white shadow-xl md:flex flex-col z-50">
-                
-                <div className="px-6 py-6 border-b border-white/10">
-                    <div className="flex items-center gap-3">
-                        <div className="grid h-10 w-10 place-items-center rounded-xl bg-teal-500 text-white"><i className="fas fa-clinic-medical"></i></div>
-                        <div>
-                            <p className="text-sm font-bold">Siddheswari</p>
-                            <p className="text-xs text-slate-400">Management Console</p>
-                        </div>
-                    </div>
-                </div>
+            {/* DESKTOP SIDEBAR */}
 
-                <nav className="flex-1 overflow-y-auto no-scrollbar px-6 mt-3 flex flex-col gap-2 text-sm">
-                    <NavLink to="/dashboard" end className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
-                        <i className="fas fa-home"></i>
-                        <span>Home</span>
-                    </NavLink>
-                    {/* <NavLink to="/dashboard/profile" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}><i className="fas fa-user"> </i><span>Profile</span></NavLink> */}
-                    <NavLink to="/dashboard/staffattendance" className={({ isActive }) => `${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
-                        <i className="fas fa-clipboard-list"></i>
-                        <span>Staff Attendance</span>
-                    </NavLink>
-
-                    <NavLink to="/dashboard/registerbook?tab=shop" className={() =>`${desktopLink} ${ location.pathname === "/dashboard/registerbook" && activeRegisterTab === "shop" ? desktopActive : desktopInactive}`}>
-                        <i className="fas fa-users"></i>
-                        <span>Register Book</span>
-                    </NavLink>
-                    
-                    <NavLink to="/dashboard/products" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
-                        <i className="fas fa-box"></i>
-                        <span>Products</span>
-                    </NavLink>
-                    <NavLink to="/dashboard/companies" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
-                        <i className="fas fa-building"></i>
-                        <span>Company Directory</span>
-                    </NavLink>
-                    {/* <NavLink to="/dashboard/ledger" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}><i className="fas fa-book"></i><span>Ledger Book</span></NavLink> */}
-                    <div>
-                        <button onClick={() => setOpenMenu(openMenu === "ledger" ? null : "ledger")} className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 ${isLedgerBookChildActive ? "bg-white/10 font-semibold shadow-md" : openMenu === "ledger" ? desktopExpanded : desktopInactive}`}>
-                            <div className="flex items-center gap-3">
-                                <i className="fas fa-book"></i>
-                                <span className="font-medium">Ledger Book</span>
-                            </div>
-                            <i className={`fas fa-chevron-down transition-transform duration-300 ${openMenu === "ledger" ? "rotate-180" : ""}`}></i>
-                        </button>
-                        <div className={`overflow-hidden transform origin-top transition-all duration-300 ease-in-out ${openMenu === "ledger" ? "scale-y-100 opacity-100 min-h-fit" : "scale-y-0 opacity-0 max-h-0"}`}>
-                            <div className="ml-6 space-y-2 mt-2 md:text-sm text-xs">
-                                <NavLink to="/dashboard/ledger?tab=my" className={() => `${desktopLink} ${ location.pathname === "/dashboard/ledger" && new URLSearchParams(location.search).get("tab") === "my" ? desktopActive : desktopInactive }`}>
-                                    <i className="bi bi-journal"></i>
-                                    My Ledger
-                                </NavLink>
-                                <NavLink to="/dashboard/ledger?tab=party" className={() => `${desktopLink} ${ location.pathname === "/dashboard/ledger" && new URLSearchParams(location.search).get("tab") === "party" ? desktopActive : desktopInactive }`}>
-                                    <i className="fas fa-book-open"></i>
-                                    Party Ledger
-                                </NavLink>
-                                <NavLink to="/dashboard/ledger?tab=staff" className={() => `${desktopLink} ${ location.pathname === "/dashboard/ledger" && new URLSearchParams(location.search).get("tab") === "staff" ? desktopActive : desktopInactive }`}>
-                                    <i className="bi bi-journal-text"></i>
-                                    Staff Ledger
-                                </NavLink>
-                            </div>
-                        </div>
-                    </div>
-
-                    <NavLink to="/dashboard/analytics" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
-                        <i className="fas fa-chart-bar"></i>
-                        <span>Reports & Analytics</span>
-                    </NavLink>
-                    {/* <NavLink to="/dashboard/purchase-sale" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}><i className="fas fa-shopping-cart"></i><span>Purchase & Sales Book</span></NavLink> */}
-                    
-                    <div>
-                        <button onClick={() => setOpenMenu(openMenu === "purchase" ? null : "purchase")} className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 ${isPurchaseAndSalesBookChildActive ? "bg-white/10 font-semibold shadow-md" : openMenu === "purchase" ? desktopExpanded : desktopInactive}`}>
-                            <div className="flex items-center gap-3">
-                                <i className="fas fa-shopping-cart"></i>
-                                <span className="font-medium">Purchase & Sales Book</span>
-                            </div>
-                            <i className={`fas fa-chevron-down transition-transform duration-300 ${openMenu === "purchase" ? "rotate-180" : ""}`}></i>
-                        </button>
-                        <div className={`overflow-hidden transform origin-top transition-all duration-300 ease-in-out ${openMenu === "purchase" ? "scale-y-100 opacity-100 max-h-fit" : "scale-y-0 opacity-0 max-h-0"}`}>
-                            <div className="ml-6 space-y-2 mt-2 md:text-sm text-xs">
-                                <NavLink to="/dashboard/purchase-sale?tab=purchase" className={() => `${desktopLink} ${location.pathname === "/dashboard/purchase-sale" && activePurchaseTab === "purchase" ? desktopActive : desktopInactive}`}>
-                                    <i className="fas fa-shopping-cart"></i>
-                                    Purchase Book
-                                </NavLink>
-                                <NavLink to="/dashboard/purchase-sale?tab=sell" className={() => `${desktopLink} ${location.pathname === "/dashboard/purchase-sale" && activePurchaseTab === "sell" ? desktopActive : desktopInactive}`}>
-                                    <i className="fas fa-reply"></i>
-                                    Sales Book
-                                </NavLink>
-                            </div>
-                        </div>
-                    </div>
-
-                    <NavLink to="/dashboard/payment" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}>
-                        <i className="fas fa-credit-card"></i>
-                        <span>Payment</span>
-                    </NavLink>
-                </nav>
-
-                <div className="px-6 py-6 border-t border-white/20">
-                    <button onClick={handleLogout} className="w-full flex items-center justify-center text-sm gap-2 py-2.5 rounded-lg border border-white/10 bg-white/5 hover:bg-red-600 transition-all duration-200">
-                        <i className="fas fa-sign-out-alt"></i>
-                        Log Out
-                    </button>
-                </div>
-                {/* <NavLink to="/login" className={({ isActive }) =>`${desktopLink} ${isActive ? desktopActive : desktopInactive}`}><i className="fas fa-sign-out-alt"></i><span>Log Out</span></NavLink> */}
+            <aside className="hidden md:flex fixed top-0 left-0 h-screen w-72 flex-col bg-slate-950 text-white shadow-xl z-50">
+                {renderSidebar()}
             </aside>
 
-            {/* Mobile Backdrop (tap outside to close) */}
-            {mobileMenubarOpen && (
-                <div className="md:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40" onClick={() => setMobileMenubarOpen(false)}/>
-            )}
+            {/* MOBILE BACKDROP */}
 
-            {/* Mobile Menubar */}
-            {mobileMenubarOpen && (
-                <aside className="md:hidden fixed top-0 right-0 h-full w-40 bg-white/20 backdrop-blur-xl text-white shadow-xl z-50 transform transition-transform duration-300 translate-x-0">
-                    <h2 className="text-center text-2xl font-semibold mt-8 mb-6">Menu</h2>
-                    <nav className="flex flex-col gap-3 px-4 text-sm">
-                        <NavLink to="/dashboard" end className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-home text-base"></i><span>Home</span></NavLink>
-                        <NavLink to="/dashboard/staffattendance" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-clipboard-list text-base"></i><span>Staff Attendance</span></NavLink>
-                        <NavLink to="/dashboard/registerbook" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-users text-base"></i><span>Register</span></NavLink>
-                        <NavLink to="/dashboard/products" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-box text-base"></i><span>Products</span></NavLink>
-                        <NavLink to="/dashboard/companies" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-building text-base"></i><span>Companies</span></NavLink>
-                        <NavLink to="/dashboard/ledger" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-book text-base"></i><span>Ledger</span></NavLink>
-                        <NavLink to="/dashboard/analytics" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-chart-bar text-base"></i><span>Analytics</span></NavLink>
-                        <NavLink to="/dashboard/purchase-sale" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-shopping-cart text-base"></i><span>Bill Book</span></NavLink>
-                        <NavLink to="/dashboard/payment" className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-credit-card text-base"></i><span>Payment</span></NavLink>
-                        <NavLink to="/login" onClick={handleLogout} className={({ isActive }) =>`flex items-center gap-3 px-3 py-2 rounded-md transition ${isActive ? "bg-white/30 text-yellow-300" : "text-white/80"}`}><i className="fas fa-sign-out-alt text-base"></i><span>Logout</span></NavLink>
-                    </nav>
-                </aside>
-            )}
-            {/* Mobile Bottom Menubar */}
-            {showBottomBar && (
-            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-blue-600 shadow-xl border-t z-50">
-                <nav className="flex justify-around py-2 text-xs">
-                    {/* <NavLink to="/dashboard/staffattendance" end className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive ? "bg-white text-black" : "text-white"}`}><i className="fas fa-user text-lg"></i><span>Staff</span></NavLink> */}
-                    <NavLink to="/dashboard/ledger" className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive? "bg-white text-black": "text-white"}`}><i className="fas fa-book text-lg"></i><span>Ledger</span></NavLink>
-                    <NavLink to="/dashboard/purchase-sale" className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive? "bg-white text-black": "text-white"}`}><i className="fas fa-shopping-cart text-lg"></i><span>Bill Book</span></NavLink>
-                    <NavLink to="/dashboard/payment" className={({ isActive }) =>`flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all ${isActive? "bg-white text-black": "text-white"}`}><i className="fas fa-credit-card text-lg"></i><span>Pay</span></NavLink>
-                    <button onClick={() => setMobileMenubarOpen(true)} className="flex flex-col items-center gap-1 w-12 py-1 rounded-t-lg transition-all text-white"><i className="fas fa-bars text-lg"></i><span>More</span></button>
+            <div
+                onClick={() => setMobileMenubarOpen(false)}
+                className={`md:hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${
+                    mobileMenubarOpen
+                        ? "opacity-100"
+                        : "opacity-0 pointer-events-none"
+                }`}
+            ></div>
+
+            {/* MOBILE SIDEBAR */}
+
+            <aside
+                inert={!mobileMenubarOpen}
+                className={`md:hidden fixed top-0 right-0 h-[100dvh] w-72 max-w-[85vw] flex flex-col bg-slate-950 text-white shadow-2xl z-[70] transition-transform duration-300 ${
+                    mobileMenubarOpen
+                        ? "translate-x-0"
+                        : "translate-x-full"
+                }`}
+            >
+                {renderSidebar(true)}
+            </aside>
+
+            {/* MOBILE BOTTOM NAVIGATION */}
+
+            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-950 border-t border-slate-800 shadow-xl z-50 pb-[env(safe-area-inset-bottom)]">
+                <nav className="flex items-center justify-around px-2 py-2">
+                    {bottomMenu.map((item) => {
+                        const active =
+                            item.label === "Accounts"
+                                ? location.pathname.startsWith(
+                                      "/dashboard/ledger"
+                                  ) ||
+                                  location.pathname ===
+                                      "/dashboard/payment"
+                                : isActivePath(item.path);
+
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.path}
+                                className={`flex flex-col items-center justify-center gap-1.5 min-w-14 px-2 py-2 rounded-lg transition-all ${
+                                    active
+                                        ? "bg-teal-600/15 text-teal-400"
+                                        : "text-slate-400 hover:text-white"
+                                }`}
+                            >
+                                <i
+                                    className={`${item.icon} text-lg`}
+                                ></i>
+
+                                <span className="text-[10px] font-medium">
+                                    {item.label}
+                                </span>
+                            </Link>
+                        );
+                    })}
+
+                    <button
+                        type="button"
+                        aria-label="Open navigation menu"
+                        onClick={() =>
+                            setMobileMenubarOpen(true)
+                        }
+                        className="flex flex-col items-center justify-center gap-1.5 min-w-14 px-2 py-2 rounded-lg text-slate-400 hover:text-white transition-all"
+                    >
+                        <i className="fas fa-bars text-lg"></i>
+
+                        <span className="text-[10px] font-medium">
+                            More
+                        </span>
+                    </button>
                 </nav>
             </div>
-            )}
         </>
     );
 }

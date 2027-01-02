@@ -87,6 +87,7 @@ export const defaultCompanyDirectory = [
 
 export const COMPANY_DIRECTORY_STORAGE_KEY = "siddheswari:company-directory";
 export const COMPANY_DIRECTORY_UPDATED_EVENT = "siddheswari:company-directory-updated";
+export const MAX_DIRECTORY_LOGO_SIZE = 200 * 1024;
 
 export function readCompanyDirectory() {
     const storedDirectory = localStorage.getItem(COMPANY_DIRECTORY_STORAGE_KEY);
